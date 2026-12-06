@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Idempotenter 7-Tage-Maintainer für die öffentliche ellmos-Pages-Site."""
+"""Idempotenter 7-Tage-Maintainer für die öffentliche open201miles-Pages-Site (mile201)."""
 
 from __future__ import annotations
 
@@ -265,7 +265,7 @@ def append_day_log(path: Path, marker: dict) -> None:
         return
     verb = "Inhaltsänderung committet" if marker["content_changed"] else "kein Inhaltsdiff"
     line = (
-        f"✓ ellmos-ai.github.io [{run_id}]: Generatoren + Leak-Gates grün; "
+        f"✓ open201miles.github.io [{run_id}]: Generatoren + Leak-Gates grün; "
         f"{verb}; Site-Commit {marker['site_commit']}.\n"
     )
     with path.open("a", encoding="utf-8", newline="\n") as handle:
@@ -291,9 +291,9 @@ def run_maintainer(
     day_log: Path,
     *,
     push: bool,
-    org: str = "ellmos-ai",
-    product: str = "ellmos",
-    site_url: str | None = None,
+    org: str = "open201miles",
+    product: str = "mile201",
+    site_url: str | None = "https://open201miles.github.io",
     name_map: Path | None = None,
     maps_dir: Path | None = None,
     generator_dir: Path | None = None,
@@ -407,8 +407,8 @@ def _default_paths(*, system: str | None = None, actor: str | None = None) -> tu
     user = Path(os.environ.get("USERPROFILE", str(Path.home())))
     ai_root = Path(os.environ.get("ELLMOS_AI_ROOT", user / "OneDrive" / ".TOPICS" / ".AI"))
     marker = repo / "_tools" / ".state" / "pages-maintainer.json"
-    day_log = user / "OneDrive" / "Desktop" / "24-automation-logging" / (
-        f"24.{_log_system(system)}.{_log_actor(actor)}.txt"
+    day_log = repo / "_tools" / ".state" / (
+        f"pages-maintainer.{_log_system(system)}.{_log_actor(actor)}.log"
     )
     return repo, ai_root, marker, day_log
 
@@ -429,9 +429,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ai-root", type=Path, default=ai_root)
     parser.add_argument("--marker", type=Path, default=marker)
     parser.add_argument("--day-log", type=Path, default=day_log)
-    parser.add_argument("--org", default="ellmos-ai")
-    parser.add_argument("--product", default="ellmos")
-    parser.add_argument("--site-url", default=None)
+    parser.add_argument("--org", default="open201miles")
+    parser.add_argument("--product", default="mile201")
+    parser.add_argument("--site-url", default="https://open201miles.github.io")
     parser.add_argument("--name-map", type=Path, default=None)
     parser.add_argument("--maps-dir", type=Path, default=None)
     parser.add_argument("--generator-dir", type=Path, default=None)

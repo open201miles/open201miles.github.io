@@ -121,7 +121,9 @@ def test_default_paths_uses_host_system_and_actor(monkeypatch, tmp_path):
 
     day_log = maintainer._default_paths()[-1]
 
-    assert day_log.name == "24.laptop.claude-code.txt"
+    assert day_log.name == "pages-maintainer.laptop.claude-code.log"
+    assert day_log.parent.name == ".state"
+    assert "24-automation-logging" not in str(day_log)
 
 
 def test_default_paths_separates_host_and_actor_combinations(monkeypatch):
@@ -133,6 +135,29 @@ def test_default_paths_separates_host_and_actor_combinations(monkeypatch):
     monkeypatch.setenv("ELLMOS_ACTOR", "gemini")
     second = maintainer._default_paths()[-1]
 
-    assert first.name == "24.workstation.codex.txt"
-    assert second.name == "24.surface.gemini.txt"
+    assert first.name == "pages-maintainer.workstation.codex.log"
+    assert second.name == "pages-maintainer.surface.gemini.log"
     assert first != second
+
+
+def test_build_parser_uses_open201miles_defaults():
+    args = maintainer.build_parser().parse_args(["--check"])
+
+    assert args.org == "open201miles"
+    assert args.product == "mile201"
+    assert args.site_url == "https://open201miles.github.io"
+
+
+def test_append_day_log_records_open201miles_site(tmp_path):
+    log_path = tmp_path / "_tools" / ".state" / "pages-maintainer.laptop.gemini.log"
+    marker = {
+        "run_id": "20261206T120000Z",
+        "content_changed": False,
+        "site_commit": "abc1234",
+    }
+
+    maintainer.append_day_log(log_path, marker)
+    content = log_path.read_text(encoding="utf-8")
+
+    assert "open201miles.github.io [20261206T120000Z]" in content
+    assert "ellmos-ai.github.io" not in content
