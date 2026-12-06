@@ -1,0 +1,93 @@
+# open201miles.github.io — LLM Context & Architecture Reference
+
+> Interactive public ecosystem maps, bundle recipes, skill library, and stack composer for the mile201 AI framework.
+
+- **Live Site**: https://open201miles.github.io
+- **Repository**: https://github.com/open201miles/open201miles.github.io
+- **Organization**: https://github.com/open201miles
+- **Umbrella Ecosystem**: https://github.com/open-bricks
+- **License**: MIT ([NOTICE](NOTICE) / [LICENSE](LICENSE))
+- **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Level 1 SBOM**: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) / [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)
+- **Current Version**: 0.1.3
+- **Last Checked**: 2026-10-02
+
+## Overview
+
+`open201miles.github.io` serves as the official public web gateway to the `mile201` ecosystem. It presents interactive visual maps, modular recipes, and composition tools for human engineers and autonomous agents alike. All pages are built as self-contained static HTML documents that require no build pipeline in the repository, make no third-party network requests, and execute 100% offline within the client's browser.
+
+## Public Artifacts
+
+| File | Title | Description |
+|---|---|---|
+| [`index.html, ecosystem.html`](https://open201miles.github.io) | Module Circuit Map | Visual circuit diagram of all public modules categorized by functional domain (DE/EN, dark/light modes). |
+| [`bundles.html`](https://open201miles.github.io/bundles.html) | Bundle Recipes | 13 curated composition recipes detailing which modules, skills, and tools form each functional bundle. |
+| [`skills.html`](https://open201miles.github.io/skills.html) | Skill Library | Full public skill catalog with inline reader and copy-to-clipboard functionality. |
+| [`stack-composer.html`](https://open201miles.github.io/stack-composer.html) | Stack Composer | Interactive canvas to compose custom module stacks with live rule validation and `stack.v2.json` export. |
+| [`.nojekyll`](.nojekyll) | NoJekyll Marker | Disables Jekyll processing on GitHub Pages to serve pure static artifacts directly. |
+
+## Maintenance & Automation
+
+The repository contains an idempotent, windowed site maintainer script that syncs public artifacts with upstream catalogs without exposing private or draft modules:
+
+- **Script**: `_tools/pages_maintainer.py`
+- **Fallback Documentation**: `_tools/FALLBACK-AUTOMATION.md`
+- **Cadence**: 7-day window anchored to Mondays (synchronized with `system-auditor`).
+- **Safety Gates**:
+  - Verification of skill counts against canonical `.SKILLS` registry.
+  - Fail-closed leak-gates detecting private module IDs or draft visibility flags (`vis:"priv"`, `vis:"cand"`).
+  - Atomic content checking: Git commits are generated only when verified public site files differ from HEAD.
+- **GitHub Actions Workflows**:
+  - `ci.yml`: Multi-OS CI matrix across Ubuntu, Windows, macOS on Python 3.10-3.13 (`timeout-minutes: 15`, `permissions: contents: read`).
+  - `stale.yml`: Automated stale issue and pull request management (`timeout-minutes: 10`, `cancel-in-progress: true`).
+  - `welcome.yml`: Contributor first-interaction greeting automation (`timeout-minutes: 5`, `cancel-in-progress: true`).
+  - `auto-assign.yml`: Pull request auto-assignment workflow (`timeout-minutes: 5`, `cancel-in-progress: true`).
+  - `label-sync.yml`: Standard label catalog synchronization workflow (`timeout-minutes: 5`, `cancel-in-progress: true`).
+
+## Security & Governance Invariants
+
+The project strictly adheres to 10 core runtime and architecture invariants as defined in [`SECURITY.md`](SECURITY.md):
+1. `INV-STATIC-01`: **100% Static & Zero Network Egress** (zero tracking, zero analytics, zero external HTTP calls, no third-party CDNs).
+2. `INV-LEAK-02`: **Fail-Closed Leak-Gates** (strict quarantine and auditing of upstream modules before publication).
+3. `INV-CATALOG-03`: **Canonical Catalog Parity** (exact match of skill counts with upstream `.SKILLS`).
+4. `INV-RUNAS-04`: **Local-First & Non-Elevation (User Mode)** (runs fully in unprivileged user space under `RunAsInvoker`).
+5. `INV-WINDOW-05`: **Deterministic 7-Day Window Cadence** (predictable window bounds, explicit state tracking in `_tools/.state/`).
+6. `INV-DIFF-06`: **Atomic Content-Change Commits** (commits generated exclusively when verified site files differ from HEAD).
+7. `INV-LOCK-07`: **Fail-Closed Lock Discipline** (honors repository locks `LOCK.pages-maintainer.txt`).
+8. `INV-OS-08`: **Multi-OS Platform Parity & Smoke Integrity** (Ubuntu, Windows, macOS across Python 3.10-3.13).
+9. `INV-CLIENT-09`: **Pure Client-Side Static Execution** (self-contained HTML/CSS/JS without backend server requirements).
+10. `INV-SLA-10`: **48h Security SLA & 5-Day Triage Commitment** (binding SLA for vulnerability acknowledgment and triage).
+
+## Sibling Tools & Ecosystem Matrix
+
+`open201miles.github.io` visually surfaces and interconnects 16 sister repositories across `open201miles`, `dev-bricks`, `file-bricks`, `doc-bricks`, and `open-bricks`:
+- `open201miles/coma`: Multi-Agent Job Board & Provider Routing Bridge
+- `open201miles/clutch`: Provider-neutral routing for single tasks
+- `open201miles/marblerun`: Sequential agent loops & chain execution
+- `open201miles/policy-registry`: Policy governance & capability permission authority
+- `open201miles/system-explorer`: System-wide topology & stack inspection
+- `open201miles/sqlite-transit-sync`: Secure SQLite snapshot & sync pipeline
+- `open201miles/workflowhooker`: Workflow hooking & lifecycle event interceptor
+- `open201miles/memoryhooker`: Agent memory injection & provenance tracking
+- `open201miles/swarm_ai`: LLM swarm intelligence & consensus voting toolkit
+- `open201miles/filecommander-mcp`: Local-First FileCommander MCP Server
+- `open201miles/codecommander-mcp`: Local-First CodeCommander MCP Server
+- `open201miles/controlcenter-mcp`: Unified AI Tools & Profiles Control Center MCP
+- `dev-bricks/DevCenter`: Developer workstation hub & process control
+- `dev-bricks/CodeBox`: Multi-language code runner & plugin platform
+- `file-bricks/ProFiler`: Local-First file analysis & privacy traffic light
+- `open-bricks/open-bricks`: Umbrella open-source developer tooling ecosystem
+
+## Target Personas & Discoverability
+- `[PERSONA-01]`: **Autonomous AI Agent Architects & Operators** (Gemini, Claude Code, Codex) requiring machine-readable component schemas, skill documentation, and deterministic stack specifications.
+- `[PERSONA-02]`: **Modular System Engineers & Developers** assembling decoupled MCP servers, hooks, and tool proxies.
+- `[PERSONA-03]`: **Prompt Engineers & AI Workflow Designers** discovering ready-to-use markdown `SKILL.md` documents.
+- `[PERSONA-04]`: **Security & Compliance Officers** validating zero-egress, client-side isolation, and leak-gate guarantees.
+
+## Test Suite & Verification
+
+- **Maintainer Unit Tests**: `tests/test_pages_maintainer.py` (5 tests)
+- **Metadata & Contract Tests**: `tests/test_metadata.py` (expanded contract suite)
+- **Navigation Parity**: 18-point symmetrical quick navigation across `README.md` and `README_de.md`
+- **Test Gate**: 100% passing tests via Pytest (`python -m pytest -ra -v`)
+- **Linting Gate**: Clean static analysis via `ruff check .` and `python -m compileall`

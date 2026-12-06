@@ -1,0 +1,79 @@
+# Caches, Bytecode & Profiling
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage/
+htmlcov/
+.tox/
+.turbo/
+.nyc_output/
+.hypothesis/
+
+# Locks & Concurrency State
+LOCK
+LOCK.*
+LOCK.user.*
+LOCK.until.*
+LOCK.condition.*
+LOCK.antigravity.*
+LOCK.bugsearch.*
+LOCK.dev.*
+.automation-lock
+*.lock
+LOCK*.txt
+LOCK.permissions.json
+uv.lock
+!package-lock.json
+_tools/.state/
+
+# Multi-Host Synchronization & Conflict Patterns
+* (kopie)*
+* (copy)*
+* (Kopie)*
+* (Copy)*
+*conflicted copy*
+*-conflict-*
+*.sync-conflict-*
+*.sync-temp-*
+*.conflict
+*-CONFLIT-*
+*-WORKSTATION*
+*-WORKSTATION.*
+*-WORKSTATION-LG*
+*-WORKSTATION-LG.*
+*-ASUS*
+*-ASUS-GEI*
+*-ASUS-GEI.*
+*-IDEAPAD*
+*-IDEAPAD-GEI*
+*-IDEAPAD-GEI.*
+*-LAPTOP*
+*-Mac Studio*
+*-MacBook*
+Desktop.ini
+ehthumbs.db
+TASKPLAN_*.md
+*-TASKPLAN*
+*.tmp
+*.bak
+*.swp
+*~
+*.orig
+*.rej
+*.log
+.pytest_temp/
+.pytest_tmp*/
+
+# Build, Packaging & Distribution Artefacts
+build/
+dist/
+*.egg-info/
+wheelhouse/
+.wheel-smoke/
+
+# agent-internal marketing/status log (GITHUB-POLICY SS3)
+MARKETING-LOG.txt
