@@ -1,4 +1,4 @@
-# Contributing to ellmos-ai.github.io / Mitwirken an ellmos-ai.github.io
+# Contributing to open201miles.github.io / Mitwirken an open201miles.github.io
 
 [English](#english) | [Deutsch](#deutsch)
 
@@ -7,7 +7,7 @@
 <a id="english"></a>
 ## English
 
-Thank you for your interest in contributing to **ellmos-ai.github.io** (`open201miles/open201miles.github.io`), the official interactive public showcase, module circuit diagram explorer, curated bundle recipe catalog, and visual stack composer for the modular ellmos AI framework.
+Thank you for your interest in contributing to **open201miles.github.io** (`open201miles/open201miles.github.io`), the official interactive public showcase, module circuit diagram explorer, curated bundle recipe catalog, and visual stack composer for the modular mile201 AI framework.
 
 ### 1. Architectural Principles & 10 Governance Invariants
 
@@ -26,12 +26,12 @@ All contributions must strictly adhere to our core architectural invariants:
 
 ### 2. Plan D Local Development Workflow
 
-In accordance with our cross-system architecture (Plan D), the local git repository at `C:\_Local_DEV\repos\ellmos-ai.github.io` serves as the authoritative **Source of Truth**. Development, testing, and commits must take place exclusively in the canonical local clone.
+In accordance with our cross-system architecture (Plan D), the local git repository at `C:\_Local_DEV\repos\open201miles.github.io` serves as the authoritative **Source of Truth**. Development, testing, and commits must take place exclusively in the canonical local clone.
 
 ```bash
 # Clone the canonical repository
-git clone https://github.com/open201miles/open201miles.github.io.git C:\_Local_DEV\repos\ellmos-ai.github.io
-cd C:\_Local_DEV\repos\ellmos-ai.github.io
+git clone https://github.com/open201miles/open201miles.github.io.git C:\_Local_DEV\repos\open201miles.github.io
+cd C:\_Local_DEV\repos\open201miles.github.io
 
 # Run automated test suite
 pytest -ra -v
@@ -45,7 +45,7 @@ python -m compileall -q _tools tests .
 
 ### 3. Version Freeze Discipline (`T-20260920-167562623`)
 
-`ellmos-ai.github.io` operates under strict version-freeze discipline. Version `0.1.3` in `pyproject.toml` and documentation badges must not be incremented without explicit release authorization. All technical hygiene, documentation updates, and workflow additions are documented under `## [Unreleased]` in `CHANGELOG.md`.
+`open201miles.github.io` operates under strict version-freeze discipline. Version `0.1.3` in `pyproject.toml` and documentation badges must not be incremented without explicit release authorization. All technical hygiene, documentation updates, and workflow additions are documented under `## [Unreleased]` in `CHANGELOG.md`.
 
 ### 4. Quality Gates
 
@@ -65,7 +65,7 @@ This software is provided free of charge as open-source software under the MIT L
 <a id="deutsch"></a>
 ## Deutsch
 
-Vielen Dank für dein Interesse an einer Mitwirkung bei **ellmos-ai.github.io** (`open201miles/open201miles.github.io`), dem offiziellen interaktiven Web-Portal, Modul-Schaltplan-Explorer, kuratierten Bundle-Rezept-Katalog und visuellen Stack-Composer für das modulare ellmos KI-Framework.
+Vielen Dank für dein Interesse an einer Mitwirkung bei **open201miles.github.io** (`open201miles/open201miles.github.io`), dem offiziellen interaktiven Web-Portal, Modul-Schaltplan-Explorer, kuratierten Bundle-Rezept-Katalog und visuellen Stack-Composer für das modulare mile201 KI-Framework.
 
 ### 1. Architektur-Prinzipien & 10 Governance-Invarianten
 
@@ -84,12 +84,12 @@ Alle Beiträge müssen unsere verbindlichen Kern-Invarianten strikt einhalten:
 
 ### 2. Plan D Lokaler Entwicklungsworkflow
 
-Gemäß unserer systemweiten Architektur (Plan D) bildet das lokale Repository unter `C:\_Local_DEV\repos\ellmos-ai.github.io` die alleinige maßgebliche **Source of Truth**. Entwicklung, Tests und Commits finden ausschließlich im kanonischen lokalen Klon statt.
+Gemäß unserer systemweiten Architektur (Plan D) bildet das lokale Repository unter `C:\_Local_DEV\repos\open201miles.github.io` die alleinige maßgebliche **Source of Truth**. Entwicklung, Tests und Commits finden ausschließlich im kanonischen lokalen Klon statt.
 
 ```bash
 # Kanonischen Klon verwenden
-git clone https://github.com/open201miles/open201miles.github.io.git C:\_Local_DEV\repos\ellmos-ai.github.io
-cd C:\_Local_DEV\repos\ellmos-ai.github.io
+git clone https://github.com/open201miles/open201miles.github.io.git C:\_Local_DEV\repos\open201miles.github.io
+cd C:\_Local_DEV\repos\open201miles.github.io
 
 # Testsuite ausführen
 pytest -ra -v
@@ -103,7 +103,7 @@ python -m compileall -q _tools tests .
 
 ### 3. Versions-Freeze-Disziplin (`T-20260920-167562623`)
 
-`ellmos-ai.github.io` unterliegt einer strikten Versions-Freeze-Disziplin. Die Version `0.1.3` in `pyproject.toml` und den Badges bleibt unverändert. Alle Verbesserungen, Hygiene-Maßnahmen und Ergänzungen werden unter `## [Unreleased]` in `CHANGELOG.md` erfasst.
+`open201miles.github.io` unterliegt einer strikten Versions-Freeze-Disziplin. Die Version `0.1.3` in `pyproject.toml` und den Badges bleibt unverändert. Alle Verbesserungen, Hygiene-Maßnahmen und Ergänzungen werden unter `## [Unreleased]` in `CHANGELOG.md` erfasst.
 
 ### 4. Qualitäts-Tore (Quality Gates)
 

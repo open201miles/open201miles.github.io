@@ -9,7 +9,7 @@
 
 ### Security & Privacy Invariants
 
-`ellmos-ai.github.io` hosts the interactive maps, bundle recipes, skill directory, and stack composer for the ellmos ecosystem. Because it renders and visualizes public module architectures and component inventories, it strictly enforces the following 10 architectural security and runtime invariants:
+`open201miles.github.io` hosts the interactive maps, bundle recipes, skill directory, and stack composer for the mile201 (`open201miles`) ecosystem. Because it renders and visualizes public module architectures and component inventories, it strictly enforces the following 10 architectural security and runtime invariants:
 
 | Invariant ID | Guarantee | Specification & Implementation Details |
 |---|---|---|
@@ -33,7 +33,7 @@
 
 ### Reporting a Vulnerability
 
-If you discover a security vulnerability, leak-gate discrepancy, or unexpected information exposure in `ellmos-ai.github.io`:
+If you discover a security vulnerability, leak-gate discrepancy, or unexpected information exposure in `open201miles.github.io`:
 
 1. **Do not open a public issue.**
 2. Report the vulnerability privately via [GitHub Security Advisories](https://github.com/open201miles/open201miles.github.io/security/advisories) or directly to the security team at [security@ellmos.ai](mailto:security@ellmos.ai) (fallback: [support@lukasgeiger.com](mailto:support@lukasgeiger.com), [lukas@open-bricks.org](mailto:lukas@open-bricks.org)).
@@ -47,7 +47,7 @@ If you discover a security vulnerability, leak-gate discrepancy, or unexpected i
 
 ### Sicherheits- & Datenschutz-Invarianten
 
-`ellmos-ai.github.io` stellt die interaktiven Architekturkarten, Bundle-Rezepte, Skill-Bibliotheken und den Stack-Composer des ellmos-Ökosystems bereit. Da öffentliche Modulstrukturen und Komponenten-Inventare visualisiert werden, gelten 10 verbindliche Sicherheits- und Laufzeit-Invarianten:
+`open201miles.github.io` stellt die interaktiven Architekturkarten, Bundle-Rezepte, Skill-Bibliotheken und den Stack-Composer des mile201-Ökosystems (`open201miles`) bereit. Da öffentliche Modulstrukturen und Komponenten-Inventare visualisiert werden, gelten 10 verbindliche Sicherheits- und Laufzeit-Invarianten:
 
 | Invarianten-ID | Garantie | Spezifikation & Implementierungsdetails |
 |---|---|---|
@@ -71,7 +71,7 @@ If you discover a security vulnerability, leak-gate discrepancy, or unexpected i
 
 ### Melden einer Schwachstelle
 
-Wenn Sie eine Sicherheitslücke oder unerwartete Offenlegung in `ellmos-ai.github.io` entdecken:
+Wenn Sie eine Sicherheitslücke oder unerwartete Offenlegung in `open201miles.github.io` entdecken:
 
 1. **Eröffnen Sie kein öffentliches Issue.**
 2. Melden Sie die Schwachstelle vertraulich über [GitHub Security Advisories](https://github.com/open201miles/open201miles.github.io/security/advisories) oder direkt per E-Mail an [security@ellmos.ai](mailto:security@ellmos.ai) (Fallback: [support@lukasgeiger.com](mailto:support@lukasgeiger.com), [lukas@open-bricks.org](mailto:lukas@open-bricks.org)).
