@@ -1,7 +1,7 @@
 ================================================================================
 THIRD-PARTY LICENSES & OPEN-SOURCE LEVEL 1 SBOM COMPANION
 ================================================================================
-Project: ellmos-ai.github.io
+Project: open201miles.github.io
 Repository: https://github.com/open201miles/open201miles.github.io
 Live Portal: https://open201miles.github.io
 License: MIT License (see LICENSE)

@@ -9,8 +9,8 @@ auch erfolgreiche Läufe ohne Inhaltsdiff.
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
-python "C:\_Local_DEV\repos\ellmos-ai.github.io\_tools\pages_maintainer.py" --check
-python "C:\_Local_DEV\repos\ellmos-ai.github.io\_tools\pages_maintainer.py" --run
+python "C:\_Local_DEV\repos\open201miles.github.io\_tools\pages_maintainer.py" --check
+python "C:\_Local_DEV\repos\open201miles.github.io\_tools\pages_maintainer.py" --run --org open201miles --product mile201 --site-url https://open201miles.github.io
 ```
 
 `--run` führt `gen_ellmos_maps.py` und `build_pages_site.py` aus, prüft die
@@ -20,7 +20,7 @@ Leak-Gates und committet nur bei einem Inhaltsdiff. Ohne `--push` findet kein Pu
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
-python "C:\_Local_DEV\repos\ellmos-ai.github.io\_tools\pages_maintainer.py" --fallback --push
+python "C:\_Local_DEV\repos\open201miles.github.io\_tools\pages_maintainer.py" --fallback --push --org open201miles --product mile201 --site-url https://open201miles.github.io
 ```
 
 Empfohlener Cron-Ausdruck: `23 9 * * *` (täglich um 09:23 lokaler App-Zeit). Die tägliche
@@ -41,7 +41,7 @@ Repository):
 
 ```powershell
 Set-Location "C:\_Local_DEV\repos\task-master"
-python -c "from taskplan import api; print(api.add_from_ticket('T-20260830-650928382', 'ellmos-ai.github.io im 7-Tage-Fenster warten', description='Pages-Maintainer per --fallback prüfen und nur bei Fälligkeit ausführen.', priority='medium', tags='role:maintainer,pages-drift', effort='easy', scope='local', project_path=r'C:\_Local_DEV\repos\ellmos-ai.github.io', source=r'C:\Users\lukas\OneDrive\.TOPICS\_control-center\_TICKETS\QUEUED\T-20260830-650928382.WORKSTATION-LG.txt'))"
+python -c "from taskplan import api; print(api.add_from_ticket('T-20260830-650928382', 'open201miles.github.io im 7-Tage-Fenster warten', description='Pages-Maintainer per --fallback prüfen und nur bei Fälligkeit ausführen.', priority='medium', tags='role:maintainer,pages-drift', effort='easy', scope='local', project_path=r'C:\_Local_DEV\repos\open201miles.github.io', source=r'C:\Users\lukas\OneDrive\.TOPICS\_control-center\_TICKETS\QUEUED\T-20260830-650928382.WORKSTATION-LG.txt'))"
 ```
 
 Der Rollenweg lässt sich anschließend starten mit:

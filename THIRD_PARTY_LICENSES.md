@@ -1,6 +1,6 @@
 # Third-Party Licenses and Open-Source Notices
 
-`ellmos-ai.github.io` is distributed under the terms of the [MIT License](LICENSE).
+`open201miles.github.io` is distributed under the terms of the [MIT License](LICENSE).
 This document inventories all external dependencies, libraries, and open-source tooling used at runtime or during development and testing.
 
 ---

@@ -431,7 +431,7 @@ def test_notice_attribution_contract():
     assert notice_path.is_file(), "NOTICE attribution file must exist"
     content = notice_path.read_text(encoding="utf-8")
 
-    assert "ellmos-ai-github-io" in content
+    assert "open201miles-github-io" in content
     assert "Lukas Geiger" in content
     assert "ellmos-ai" in content
     assert "open-bricks" in content
@@ -459,7 +459,7 @@ def test_contributing_guidelines_contract():
         assert inv in content, f"Invariant {inv} missing in CONTRIBUTING.md"
 
     assert "RunAsInvoker" in content, "RunAsInvoker user mode must be documented"
-    assert r"C:\_Local_DEV\repos\ellmos-ai.github.io" in content, "Plan D canonical clone path must be specified"
+    assert r"C:\_Local_DEV\repos\open201miles.github.io" in content, "Plan D canonical clone path must be specified"
     assert "0.1.3" in content, "Version 0.1.3 freeze must be referenced"
     assert "§ 521 BGB" in content, "Statutory notice § 521 BGB must be present"
     assert "security@ellmos.ai" in content, "Security contact must be present"

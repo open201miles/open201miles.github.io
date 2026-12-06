@@ -79,10 +79,10 @@
         <text x="95" y="17" text-anchor="middle" class="badge-text" fill="#c7d2fe">INTERACTIVE MAPS</text>
       </g>
       
-      <text x="0" y="142" class="title" font-size="52" fill="url(#title-grad)">ellmos-ai.github.io</text>
+      <text x="0" y="142" class="title" font-size="46" fill="url(#title-grad)">open201miles.github.io</text>
       
       <text x="0" y="184" class="subtitle" font-size="20" fill="#e0e7ff">Interactive Architecture &amp; Ecosystem Exploration Maps</text>
-      <text x="0" y="210" class="subtitle" font-size="14" fill="#94a3b8" opacity="0.8">Live dashboard, dependency graphs, and visual map index for ellmos-ai projects.</text>
+      <text x="0" y="210" class="subtitle" font-size="14" fill="#94a3b8" opacity="0.8">Live dashboard, dependency graphs, and visual map index for open201miles (mile201) projects.</text>
       
       <g transform="translate(0, 246)">
         <g transform="translate(0, 0)">
