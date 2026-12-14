@@ -61,7 +61,8 @@ with German statutory law (§ 521 BGB - Gefälligkeitsrecht), liability for
 defects in quality and title is strictly limited to intentional misconduct
 (Vorsatz) and gross negligence (grobe Fahrlässigkeit).
 
-Security vulnerabilities may be reported confidentially to security@ellmos.ai
-and lukas@open-bricks.org under our binding 48-hour response and 5-business-day
-triage SLA.
+Security vulnerabilities may be reported confidentially through the GitHub
+advisory form described in SECURITY.md (fallback: a detail-free security
+contact request issue; no monitored mailbox), with best-effort targets of a
+48-hour response and 5-business-day triage.
 ================================================================================
