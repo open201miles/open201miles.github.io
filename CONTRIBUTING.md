@@ -22,7 +22,7 @@ All contributions must strictly adhere to our core architectural invariants:
 7. **Multi-Agent Lock Discipline (`INV-LOCK-07`)**: Strict adherence to canonical lock files (`LOCK.pages-maintainer.txt`, `LOCK-SYSTEM.md`) preventing race conditions during automation runs.
 8. **Multi-OS Platform Parity (`INV-OS-08`)**: Deterministic testing across Ubuntu, Windows, and macOS runners (`ci.yml`) on Python 3.10 through 3.13.
 9. **Pure Client-Side Static Execution (`INV-CLIENT-09`)**: All interactive components (theme switching, circuit map filtering, stack composition) execute entirely in the user's browser without server-side dependencies.
-10. **Security Response SLA (`INV-SLA-10`)**: Binding 48-hour initial response SLA and 5-business-day triage commitment for all reported vulnerabilities via `security@ellmos.ai` and `lukas@open-bricks.org`.
+10. **Security Response SLA (`INV-SLA-10`)**: Best-effort 48-hour initial response and 5-business-day triage targets for reported vulnerabilities, via the GitHub advisory form or the detail-free fallback issue described in `SECURITY.md` (no monitored mailbox).
 
 ### 2. Plan D Local Development Workflow
 
@@ -80,7 +80,7 @@ Alle Beiträge müssen unsere verbindlichen Kern-Invarianten strikt einhalten:
 7. **Multi-Agenten Lock-Disziplin (`INV-LOCK-07`)**: Strikte Einhaltung des kanonischen Sperrsystems (`LOCK.pages-maintainer.txt`, `LOCK-SYSTEM.md`) zur Vermeidung von Parallelitätskonflikten.
 8. **Plattformübergreifende CI-Parität (`INV-OS-08`)**: Deterministische Testmatrix über Ubuntu, Windows und macOS (`ci.yml`) auf Python 3.10 bis 3.13.
 9. **Reine clientseitige Ausführung (`INV-CLIENT-09`)**: Alle interaktiven Komponenten (Farbschema-Umschaltung, Schaltplan-Filterung, Stack-Komposition) laufen vollständig im Browser des Nutzers ohne Backend.
-10. **Sicherheits-Response SLA (`INV-SLA-10`)**: Verbindliche 48-Stunden-Erstantwortgarantie und 5-Werktage-Triage-Zusage für Sicherheitsmeldungen über `security@ellmos.ai` und `lukas@open-bricks.org`.
+10. **Sicherheits-Response SLA (`INV-SLA-10`)**: Bemühensziele von 48 Stunden Erstantwort und 5 Werktagen Triage für Sicherheitsmeldungen, über das GitHub-Meldeformular oder das in `SECURITY.md` beschriebene detailfreie Ausweich-Issue (kein überwachtes Postfach).
 
 ### 2. Plan D Lokaler Entwicklungsworkflow
 

@@ -70,9 +70,13 @@ def test_security_policy_contract():
     assert "0.1.x" in content, "Supported version 0.1.x must be listed"
     assert "48 hours" in content and "48 Stunden" in content, "48h SLA must be documented in both languages"
     assert "5 business days" in content or "5 Werktagen" in content, "5-day triage commitment required"
-    assert "security@ellmos.ai" in content, "Official security email must be present"
-    assert "lukas@open-bricks.org" in content, "Umbrella security email must be present"
-    assert "https://github.com/open201miles/open201miles.github.io/security/advisories" in content
+    repo = "https://github.com/open201miles/open201miles.github.io"
+    assert content.count(f"{repo}/security/advisories/new") == 2, "advisory link once per language"
+    assert content.count(f"{repo}/issues/new?title=Security%20contact%20request") == 2
+    assert "no monitored security mailbox" in content
+    assert "best-effort" in content
+    for dead in ("@ellmos.ai", "@open-bricks.org", "@lukasgeiger.com"):
+        assert dead not in content
 
     invariants = [
         "INV-STATIC-01",
@@ -462,8 +466,13 @@ def test_contributing_guidelines_contract():
     assert r"C:\_Local_DEV\repos\open201miles.github.io" in content, "Plan D canonical clone path must be specified"
     assert "0.1.3" in content, "Version 0.1.3 freeze must be referenced"
     assert "§ 521 BGB" in content, "Statutory notice § 521 BGB must be present"
-    assert "security@ellmos.ai" in content, "Security contact must be present"
-    assert "lukas@open-bricks.org" in content, "Umbrella security contact must be present"
+    for dead in ("@ellmos.ai", "@open-bricks.org", "@lukasgeiger.com"):
+        assert dead not in content, f"CONTRIBUTING.md names dead address {dead}"
+    assert "SECURITY.md" in content, "Security policy must be referenced"
+    plugins = (ROOT / "plugins.html").read_text(encoding="utf-8")
+    for dead in ("@ellmos.ai", "@open-bricks.org", "@lukasgeiger.com"):
+        assert dead not in plugins, f"plugins.html names dead address {dead}"
+    assert plugins.count("Security contact request") == 2, "fallback named once per language"
 
 
 def test_plain_text_sbom_contract():

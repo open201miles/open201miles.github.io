@@ -22,7 +22,7 @@
 | `INV-LOCK-07` | **Fail-Closed Lock Discipline** | Repository and workspace lock semantics (`LOCK.pages-maintainer.txt`, canonical LOCK rules) are enforced to ensure atomic runs and eliminate race conditions across multi-agent environments. |
 | `INV-OS-08` | **Multi-OS Platform Parity & Smoke Integrity** | Automated GitHub Actions CI workflow runs on `ubuntu-latest`, `windows-latest`, and `macos-latest` across Python 3.10-3.13 with bytecode compilation gates and Ruff linter. |
 | `INV-CLIENT-09` | **Pure Client-Side Static Execution** | Dark/light theme toggles, circuit map filtering, bundle recipe inspection, and stack composer logic run 100% in client-side JavaScript without backend servers or server-side state. |
-| `INV-SLA-10` | **48h Response & 5-Day Triage SLA** | Mandatory 48-hour response SLA for initial vulnerability acknowledgment and 5 business days for complete triage assessment. |
+| `INV-SLA-10` | **48h Response & 5-Day Triage SLA** | Best-effort target of 48 hours for initial vulnerability acknowledgment and 5 business days for complete triage assessment. |
 
 ### Supported Versions
 
@@ -36,9 +36,10 @@
 If you discover a security vulnerability, leak-gate discrepancy, or unexpected information exposure in `open201miles.github.io`:
 
 1. **Do not open a public issue.**
-2. Report the vulnerability privately via [GitHub Security Advisories](https://github.com/open201miles/open201miles.github.io/security/advisories) or directly to the security team at [security@ellmos.ai](mailto:security@ellmos.ai) (fallback: [support@lukasgeiger.com](mailto:support@lukasgeiger.com), [lukas@open-bricks.org](mailto:lukas@open-bricks.org)).
+2. Report the vulnerability privately via [GitHub Security Advisories](https://github.com/open201miles/open201miles.github.io/security/advisories/new).
+   **Fallback if that link shows no reporting form** (private reporting is not enabled for this repository): open a [detail-free security contact request](https://github.com/open201miles/open201miles.github.io/issues/new?title=Security%20contact%20request) that contains only the words "Security contact request" - no vulnerability details, logs, paths or data. A maintainer will then arrange a private channel. There is currently no monitored security mailbox; please do not report by e-mail.
 3. Please include detailed reproduction steps, environment details, relevant logs, and expected versus observed behavior.
-4. **Service Level Agreement (SLA):** We acknowledge receipt within **48 hours** and provide a completed triage assessment and remediation schedule within **5 business days**.
+4. **Response targets:** We aim to acknowledge receipt within **48 hours** and to provide a completed triage assessment and remediation schedule within **5 business days**. These are best-effort targets, not a contractual guarantee.
 
 ---
 
@@ -60,7 +61,7 @@ If you discover a security vulnerability, leak-gate discrepancy, or unexpected i
 | `INV-LOCK-07` | **Fail-Closed Lock-Disziplin** | Transaktionale Sperrdateien (`LOCK.pages-maintainer.txt`, kanonische LOCK-Systemregeln) verhindern Nebenläufigkeitskonflikte und stellen atomare Abläufe sicher. |
 | `INV-OS-08` | **Multi-OS Plattformparität & Smoke-Integrität** | Automatisiertes GitHub Actions CI über `ubuntu-latest`, `windows-latest` und `macos-latest` auf Python 3.10-3.13 mit Bytecode-Kompilierungsgate und Ruff-Linter. |
 | `INV-CLIENT-09` | **Reine clientseitige statische Ausführung** | Farb- und Themenschemata, Filter der Modulkarte, Bundle-Inspektion und Stack-Composer laufen vollständig in clientseitigem JavaScript ohne Server-Backend. |
-| `INV-SLA-10` | **48h Antwort- & 5-Tage-Triage-SLA** | Verbindliche 48-Stunden-Eingangsbestätigung sowie vollständige Triage- und Behebungszusage innerhalb von 5 Werktagen. |
+| `INV-SLA-10` | **48h Antwort- & 5-Tage-Triage-SLA** | Bemühensziel: 48-Stunden-Eingangsbestätigung sowie vollständige Triage- und Behebungsplanung innerhalb von 5 Werktagen. |
 
 ### Unterstützte Versionen
 
@@ -74,6 +75,7 @@ If you discover a security vulnerability, leak-gate discrepancy, or unexpected i
 Wenn Sie eine Sicherheitslücke oder unerwartete Offenlegung in `open201miles.github.io` entdecken:
 
 1. **Eröffnen Sie kein öffentliches Issue.**
-2. Melden Sie die Schwachstelle vertraulich über [GitHub Security Advisories](https://github.com/open201miles/open201miles.github.io/security/advisories) oder direkt per E-Mail an [security@ellmos.ai](mailto:security@ellmos.ai) (Fallback: [support@lukasgeiger.com](mailto:support@lukasgeiger.com), [lukas@open-bricks.org](mailto:lukas@open-bricks.org)).
+2. Melden Sie die Schwachstelle vertraulich über [GitHub Security Advisories](https://github.com/open201miles/open201miles.github.io/security/advisories/new).
+   **Ausweichweg, falls der Link kein Meldeformular zeigt** (private Meldungen sind für dieses Repository nicht aktiviert): Eröffnen Sie eine [detailfreie Kontaktanfrage](https://github.com/open201miles/open201miles.github.io/issues/new?title=Security%20contact%20request), die nur die Worte "Security contact request" enthält - keine Details zur Lücke, keine Logs, Pfade oder Daten. Ein Maintainer vereinbart dann einen privaten Kanal. Derzeit gibt es kein überwachtes Security-Postfach; bitte nicht per E-Mail melden.
 3. Bitte fügen Sie Reproduktionsschritte, Umgebungsdetails, Protokolle sowie das erwartete und beobachtete Verhalten bei.
-4. **Service Level Agreement (SLA):** Wir bestätigen den Eingang innerhalb von **48 Stunden** und übermitteln innerhalb von **5 Werktagen** eine qualifizierte Triage-Einschätzung sowie den Behebungszeitplan.
+4. **Reaktionsziele:** Wir streben an, den Eingang innerhalb von **48 Stunden** zu bestätigen und innerhalb von **5 Werktagen** eine qualifizierte Triage-Einschätzung sowie den Behebungszeitplan zu übermitteln. Das sind Bemühensziele, keine vertragliche Garantie.

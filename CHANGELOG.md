@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security contact fallback - 2026-12-14
+- `SECURITY.md`, `CONTRIBUTING.md`, `THIRD_PARTY_LICENSES.txt` and the support section of `plugins.html` no longer name `security@ellmos.ai`, `lukas@open-bricks.org` and `support@lukasgeiger.com`, which do not accept mail. Reports go through the GitHub advisory form; if private reporting is not enabled, through a detail-free "Security contact request" issue. There is no monitored mailbox. The 48-hour / 5-business-day times are best-effort targets, not a contractual guarantee. `test_security_policy_contract` and the CONTRIBUTING contract test check the links and the absence of the dead addresses (no new test function). Text only; no page was rebuilt.
+
 ### Added
 - **Bilingual Contributing Guidelines** (`CONTRIBUTING.md`): Added comprehensive English and German developer guidelines specifying all 10 invariants (`INV-STATIC-01` to `INV-SLA-10`), `RunAsInvoker` user mode, Plan D canonical workflow (`C:\_Local_DEV\repos\ellmos-ai.github.io`), version freeze discipline, quality gates, and § 521 BGB statutory liability disclaimer.
 - **Level 1 SBOM Plain-Text Companion File** (`THIRD_PARTY_LICENSES.txt`): Created canonical plain-text Level 1 SBOM documenting zero external runtime dependencies, permissive licenses (MIT, PSFL, Apache-2.0), 10 invariants verification, unprivileged user mode, § 521 BGB disclaimer, and 48h Security SLA.
