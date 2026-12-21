@@ -294,10 +294,10 @@ def test_sibling_ecosystem_matrix():
         "open201miles/filecommander-mcp",
         "open201miles/codecommander-mcp",
         "open201miles/controlcenter-mcp",
-        "dev-bricks/DevCenter",
-        "dev-bricks/CodeBox",
-        "file-bricks/ProFiler",
-        "open-bricks/open-bricks",
+        "13upto200/DevCenter",
+        "13upto200/CodeBox",
+        "13upto200/ProFiler",
+        "open-bricks/.github",
     ]
 
     for sibling in siblings:
@@ -391,7 +391,7 @@ def test_readme_version_and_date_recency():
 
     for content in (content_en, content_de):
         assert "version-0.1.3" in content, "Version badge 0.1.3 missing"
-        assert "2026--10--02" in content or "2026--09--24" in content, "Last-checked badge missing"
+        assert "2026--12--21" in content or "2026--10--02" in content, "Last-checked badge missing"
 
 
 def test_llms_txt_version_and_date_recency():
@@ -400,7 +400,7 @@ def test_llms_txt_version_and_date_recency():
     content = llms_path.read_text(encoding="utf-8")
 
     assert "- **Current Version**: 0.1.3" in content
-    assert "- **Last Checked**: 2026-10-02" in content
+    assert "- **Last Checked**: 2026-12-21" in content
 
 
 def test_ci_timeout_minutes_contract():
@@ -573,3 +573,44 @@ def test_multi_host_gitignore_extended():
         "LOCK.dev.*",
     ):
         assert pattern in gitignore, f"Missing pattern in .gitignore: {pattern}"
+
+
+def test_seo_discoverability_contract():
+    import xml.etree.ElementTree as ET
+
+    robots = ROOT / "robots.txt"
+    sitemap = ROOT / "sitemap.xml"
+    assert robots.is_file(), "robots.txt must exist"
+    assert sitemap.is_file(), "sitemap.xml must exist"
+
+    robots_text = robots.read_text(encoding="utf-8")
+    assert "Sitemap: https://open201miles.github.io/sitemap.xml" in robots_text
+    assert "Disallow: /_tools/" in robots_text
+    assert "within12miles" not in robots_text
+
+    tree = ET.parse(sitemap)
+    root = tree.getroot()
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    locs = {elem.text for elem in root.findall("sm:url/sm:loc", ns) if elem.text}
+    expected_locs = {
+        "https://open201miles.github.io/",
+        "https://open201miles.github.io/ecosystem.html",
+        "https://open201miles.github.io/bundles.html",
+        "https://open201miles.github.io/skills.html",
+        "https://open201miles.github.io/stack-composer.html",
+        "https://open201miles.github.io/plugins.html",
+        "https://open201miles.github.io/llms.txt",
+    }
+    assert expected_locs.issubset(locs), f"Missing sitemap URLs: {expected_locs - locs}"
+    assert all("within12miles" not in loc for loc in locs)
+
+    plugins_html = (ROOT / "plugins.html").read_text(encoding="utf-8")
+    for tag in (
+        'name="description"',
+        'rel="canonical"',
+        'property="og:title"',
+        'property="og:url"',
+        'property="og:image"',
+        'name="twitter:card"',
+    ):
+        assert tag in plugins_html, f"Missing SEO tag {tag} in plugins.html"

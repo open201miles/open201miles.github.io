@@ -10,7 +10,8 @@
 - **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Level 1 SBOM**: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) / [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)
 - **Current Version**: 0.1.3
-- **Last Checked**: 2026-10-02
+- **Last Checked**: 2026-12-21
+- **Attribution**: Concept & approval: Geiger · Text assistance: LLM-assisted · Image: AI-generated
 
 ## Overview
 
@@ -20,10 +21,14 @@
 
 | File | Title | Description |
 |---|---|---|
-| [`index.html, ecosystem.html`](https://open201miles.github.io) | Module Circuit Map | Visual circuit diagram of all public modules categorized by functional domain (DE/EN, dark/light modes). |
+| [`index.html`](https://open201miles.github.io) | Module Circuit Map | Visual circuit diagram of all public modules categorized by functional domain (DE/EN, dark/light modes). |
+| [`ecosystem.html`](https://open201miles.github.io/ecosystem.html) | Ecosystem & Repos | Unified overview of all 11 `.AI` architecture pillars and verified public `open201miles` repositories. |
 | [`bundles.html`](https://open201miles.github.io/bundles.html) | Bundle Recipes | 13 curated composition recipes detailing which modules, skills, and tools form each functional bundle. |
 | [`skills.html`](https://open201miles.github.io/skills.html) | Skill Library | Full public skill catalog with inline reader and copy-to-clipboard functionality. |
 | [`stack-composer.html`](https://open201miles.github.io/stack-composer.html) | Stack Composer | Interactive canvas to compose custom module stacks with live rule validation and `stack.v2.json` export. |
+| [`plugins.html`](https://open201miles.github.io/plugins.html) | Plugin Privacy & Support | Bilingual privacy policy, local data inventory, and support routes for Claude Code plugins. |
+| [`robots.txt`](https://open201miles.github.io/robots.txt) | Crawler Rules | Search engine crawler policy excluding internal tooling (`/_tools/`, `/.github/`, `/tests/`) and pointing to `sitemap.xml`. |
+| [`sitemap.xml`](https://open201miles.github.io/sitemap.xml) | XML Sitemap | Machine-readable sitemap indexing all 7 public portal URLs including `llms.txt`. |
 | [`.nojekyll`](.nojekyll) | NoJekyll Marker | Disables Jekyll processing on GitHub Pages to serve pure static artifacts directly. |
 
 ## Maintenance & Automation
@@ -60,7 +65,7 @@ The project strictly adheres to 10 core runtime and architecture invariants as d
 
 ## Sibling Tools & Ecosystem Matrix
 
-`open201miles.github.io` visually surfaces and interconnects 16 sister repositories across `open201miles`, `dev-bricks`, `file-bricks`, `doc-bricks`, and `open-bricks`:
+`open201miles.github.io` visually surfaces and interconnects 16 sister repositories across `open201miles`, `13upto200`, and `open-bricks`:
 - `open201miles/coma`: Multi-Agent Job Board & Provider Routing Bridge
 - `open201miles/clutch`: Provider-neutral routing for single tasks
 - `open201miles/marblerun`: Sequential agent loops & chain execution
@@ -73,10 +78,10 @@ The project strictly adheres to 10 core runtime and architecture invariants as d
 - `open201miles/filecommander-mcp`: Local-First FileCommander MCP Server
 - `open201miles/codecommander-mcp`: Local-First CodeCommander MCP Server
 - `open201miles/controlcenter-mcp`: Unified AI Tools & Profiles Control Center MCP
-- `dev-bricks/DevCenter`: Developer workstation hub & process control
-- `dev-bricks/CodeBox`: Multi-language code runner & plugin platform
-- `file-bricks/ProFiler`: Local-First file analysis & privacy traffic light
-- `open-bricks/open-bricks`: Umbrella open-source developer tooling ecosystem
+- `13upto200/DevCenter`: Developer workstation hub & process control
+- `13upto200/CodeBox`: Multi-language code runner & plugin platform
+- `13upto200/ProFiler`: Local-First file analysis & privacy traffic light
+- `open-bricks/.github`: Umbrella open-source developer tooling ecosystem
 
 ## Target Personas & Discoverability
 - `[PERSONA-01]`: **Autonomous AI Agent Architects & Operators** (Gemini, Claude Code, Codex) requiring machine-readable component schemas, skill documentation, and deterministic stack specifications.

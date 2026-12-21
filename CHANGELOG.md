@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Discoverability & SEO - 2026-12-21
+- Added `robots.txt` (excluding `/_tools/`, `/.github/`, `/tests/` and linking to `sitemap.xml`) and valid XML `sitemap.xml` indexing all 7 live public URLs (including `llms.txt`).
+- Added zero-egress SEO `<head>` metadata (canonical link, meta description, Open Graph, Twitter Card) to `plugins.html` without introducing any runtime network requests.
+- Updated `README.md`, `README_de.md`, and `llms.txt`: added `ecosystem.html`, `plugins.html`, `robots.txt`, and `sitemap.xml` to the web apps matrix, Mermaid diagrams, and public artifacts table; aligned sibling links to verified live repositories (`13upto200/DevCenter`, `13upto200/CodeBox`, `13upto200/ProFiler`, `open-bricks/.github`); aligned public labels to `open201miles`/`mile201`; added attribution notice; synchronized `last-checked` (`2026-12-21`) and measured test badge (`39 passed`). Version `0.1.3` remains frozen.
+- Added `test_seo_discoverability_contract` in `tests/test_metadata.py`. No upstream-generated HTML page (`index.html`, `ecosystem.html`, `bundles.html`, `skills.html`, `stack-composer.html`) or banner asset was modified.
+
 ### Security contact fallback - 2026-12-14
 - `SECURITY.md`, `CONTRIBUTING.md`, `THIRD_PARTY_LICENSES.txt` and the support section of `plugins.html` no longer name `security@ellmos.ai`, `lukas@open-bricks.org` and `support@lukasgeiger.com`, which do not accept mail. Reports go through the GitHub advisory form; if private reporting is not enabled, through a detail-free "Security contact request" issue. There is no monitored mailbox. The 48-hour / 5-business-day times are best-effort targets, not a contractual guarantee. `test_security_policy_contract` and the CONTRIBUTING contract test check the links and the absence of the dead addresses (no new test function). Text only; no page was rebuilt.
 

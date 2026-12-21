@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/open201miles/open201miles.github.io"><img src="https://img.shields.io/badge/version-0.1.3-blue" alt="Version 0.1.3"></a>
   <a href="https://github.com/open201miles/open201miles.github.io/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-passing-brightgreen" alt="CI Status"></a>
-  <a href="tests/"><img src="https://img.shields.io/badge/tests-38%20passed%20%7C%20100%25%20green-brightgreen" alt="Tests 38 Passed"></a>
+  <a href="tests/"><img src="https://img.shields.io/badge/tests-39%20passed%20%7C%20100%25%20green-brightgreen" alt="Tests 39 Passed"></a>
   <a href="https://www.python.org"><img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue" alt="Python 3.10+"></a>
   <a href="https://github.com/open201miles/open201miles.github.io"><img src="https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-blue" alt="Platforms"></a>
   <a href="https://open201miles.github.io"><img src="https://img.shields.io/badge/web%20ui-Static%20HTML5%20%26%20Vanilla%20JS-informational" alt="Web UI"></a>
@@ -18,7 +18,7 @@
   <a href="https://github.com/open201miles"><img src="https://img.shields.io/badge/ecosystem-open201miles-informational" alt="Ecosystem: open201miles"></a>
   <a href="https://github.com/open-bricks"><img src="https://img.shields.io/badge/umbrella-open--bricks-blueviolet" alt="Umbrella: open-bricks"></a>
   <a href="llms.txt"><img src="https://img.shields.io/badge/LLM--Ready-llms.txt-orange" alt="LLM Ready"></a>
-  <a href="https://github.com/open201miles/open201miles.github.io"><img src="https://img.shields.io/badge/last--checked-2026--10--02-blue" alt="Last Checked"></a>
+  <a href="https://github.com/open201miles/open201miles.github.io"><img src="https://img.shields.io/badge/last--checked-2026--12--21-blue" alt="Last Checked"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributing-guidelines-brightgreen" alt="Contributing: Guidelines"></a>
   <a href="THIRD_PARTY_LICENSES.txt"><img src="https://img.shields.io/badge/Level%201%20SBOM-plain--text-blue" alt="Level 1 SBOM: Plain Text"></a>
   <a href="NOTICE"><img src="https://img.shields.io/badge/notice-attribution-blue" alt="Notice: Attribution"></a>
@@ -197,9 +197,11 @@ flowchart TB
 
     subgraph Pages["2. Public Interactive Web Applications"]
         P1["index.html<br/>Module Circuit Map"]
-        P2["bundles.html<br/>13 Curated Bundle Recipes"]
-        P3["skills.html<br/>Public Skill Library Viewer"]
-        P4["stack-composer.html<br/>Interactive Stack Composer"]
+        P2["ecosystem.html<br/>Ecosystem & Public Repos"]
+        P3["bundles.html<br/>13 Curated Bundle Recipes"]
+        P4["skills.html<br/>Public Skill Library Viewer"]
+        P5["stack-composer.html<br/>Interactive Stack Composer"]
+        P6["plugins.html<br/>Plugin Privacy & Support"]
     end
 
     subgraph Maintainer["3. Automated Maintenance Layer"]
@@ -227,6 +229,8 @@ flowchart TB
     P2 --> UI
     P3 --> UI
     P4 --> UI
+    P5 --> UI
+    P6 --> UI
 
     PM --> State
     PM --> Security
@@ -264,7 +268,7 @@ sequenceDiagram
         Runner-->>Admin: Immediate Abort (0 Artifacts Modified)
     else Leak Free & Parity Verified
         Leak-->>Runner: Verification Passed (100% Clean)
-        Runner->>Artifacts: Write Updated index, bundles, skills, stack-composer
+        Runner->>Artifacts: Write Updated index, ecosystem, bundles, skills, stack-composer
         Runner->>Tests: Run Pytest & Ruff Static Analysis
         Tests-->>Runner: All Tests Passed (100% Green)
         alt Generated Content Changed from HEAD
@@ -317,9 +321,11 @@ The project strictly guarantees 10 operational and architectural invariants:
 | Page | File | Primary Features | Target Audience | Privacy & Execution |
 |---|---|---|---|---|
 | **Module Circuit Map** | [`index.html`](https://open201miles.github.io) | Visual diagram of functional ecosystem clusters, module search, purpose tooltips, bilingual descriptions. | Developers, Architects, AI Agents | 100% client-side rendering, zero telemetry |
+| **Ecosystem & Repos** | [`ecosystem.html`](https://open201miles.github.io/ecosystem.html) | Overview of all 11 `.AI` architecture pillars and verified public `open201miles` repositories. | Architects, Integrators, Evaluators | 100% client-side rendering, zero telemetry |
 | **Bundle Recipes** | [`bundles.html`](https://open201miles.github.io/bundles.html) | 13 pre-composed ecosystem recipes, component breakdown, module tiers (required / optional). | System Integrators, Teams | Pure static tables, instant offline filter |
 | **Skill Library** | [`skills.html`](https://open201miles.github.io/skills.html) | Direct reader for public `SKILL.md` documents, categorized listing, copy-to-clipboard markdown. | Prompt Engineers, Agents | Local DOM reader, zero external APIs |
 | **Stack Composer** | [`stack-composer.html`](https://open201miles.github.io/stack-composer.html) | Visual drag-and-drop stack builder, real-time compatibility rule validation, export to `stack.v2.json`. | Framework Engineers, DevOps | In-browser JSON generation & download |
+| **Plugin Privacy & Support** | [`plugins.html`](https://open201miles.github.io/plugins.html) | Bilingual privacy policy, local data inventory, and support routes for Claude Code plugins. | Users, Security Reviewers | Pure static HTML, zero telemetry |
 
 ---
 
@@ -329,7 +335,7 @@ The project strictly guarantees 10 operational and architectural invariants:
 <a id="modul-schaltplan"></a>
 ## 8. Module Circuit Map Deep Dive
 
-The **Module Circuit Map** ([`index.html`](https://open201miles.github.io)) provides an architectural view of the entire ellmos ecosystem:
+The **Module Circuit Map** ([`index.html`](https://open201miles.github.io)) provides an architectural view of the entire mile201 / open201miles ecosystem:
 
 - **Interactive Categorization**: Groups modules into Infrastructure, Proxies & Routing, Execution Engines, Developer Tooling, and Data Transit.
 - **Port Compatibility Visualizer**: Highlights communication channels between client tools and MCP servers.
@@ -442,7 +448,7 @@ Verification covers:
 <a id="geschwister-oekosystem"></a>
 ## 14. Sibling Ecosystem & Cross-Project Topology
 
-`open201miles.github.io` visually surfaces and interconnects the broader tooling ecosystem across `open201miles`, `dev-bricks`, `file-bricks`, `doc-bricks`, and `open-bricks`:
+`open201miles.github.io` visually surfaces and interconnects the broader tooling ecosystem across `open201miles`, `13upto200`, and `open-bricks`:
 
 | Tool | Repository | Focus & Role in Ecosystem |
 |---|---|---|
@@ -455,13 +461,13 @@ Verification covers:
 | **workflowhooker** | [open201miles/workflowhooker](https://github.com/open201miles/workflowhooker) | Workflow hooking & lifecycle event interceptor |
 | **memoryhooker** | [open201miles/memoryhooker](https://github.com/open201miles/memoryhooker) | Agent memory injection & provenance tracking |
 | **swarm_ai** | [open201miles/swarm_ai](https://github.com/open201miles/swarm_ai) | LLM swarm intelligence & consensus voting toolkit |
-| **ellmos-filecommander-mcp** | [open201miles/filecommander-mcp](https://github.com/open201miles/filecommander-mcp) | Local-First FileCommander MCP Server |
-| **ellmos-codecommander-mcp** | [open201miles/codecommander-mcp](https://github.com/open201miles/codecommander-mcp) | Local-First CodeCommander MCP Server |
-| **ellmos-controlcenter-mcp** | [open201miles/controlcenter-mcp](https://github.com/open201miles/controlcenter-mcp) | Unified AI Tools & Profiles Control Center MCP |
-| **DevCenter** | [dev-bricks/DevCenter](https://github.com/dev-bricks/DevCenter) | Developer workstation hub & process control |
-| **CodeBox** | [dev-bricks/CodeBox](https://github.com/dev-bricks/CodeBox) | Multi-language code runner & plugin platform |
-| **ProFiler** | [file-bricks/ProFiler](https://github.com/file-bricks/ProFiler) | Local-First file analysis & privacy traffic light |
-| **open-bricks** | [open-bricks/open-bricks](https://github.com/open-bricks) | Umbrella open-source developer tooling ecosystem |
+| **filecommander-mcp** | [open201miles/filecommander-mcp](https://github.com/open201miles/filecommander-mcp) | Local-First FileCommander MCP Server |
+| **codecommander-mcp** | [open201miles/codecommander-mcp](https://github.com/open201miles/codecommander-mcp) | Local-First CodeCommander MCP Server |
+| **controlcenter-mcp** | [open201miles/controlcenter-mcp](https://github.com/open201miles/controlcenter-mcp) | Unified AI Tools & Profiles Control Center MCP |
+| **DevCenter** | [13upto200/DevCenter](https://github.com/13upto200/DevCenter) | Developer workstation hub & process control |
+| **CodeBox** | [13upto200/CodeBox](https://github.com/13upto200/CodeBox) | Multi-language code runner & plugin platform |
+| **ProFiler** | [13upto200/ProFiler](https://github.com/13upto200/ProFiler) | Local-First file analysis & privacy traffic light |
+| **open-bricks** | [open-bricks/.github](https://github.com/open-bricks/.github) | Umbrella open-source developer tooling ecosystem |
 
 ---
 
@@ -486,7 +492,7 @@ For full license texts, compliance details, and the complete inventory, see [`TH
 <a id="maschinenlesbarer-kontext"></a>
 ## 16. Machine-Readable LLM Context & Agent Protocol
 
-Autonomous agents and LLM scrapers can query [`llms.txt`](llms.txt) for structured metadata, schema contracts, invariant declarations, and tool definitions. The document adheres to modern LLM scraper conventions and serves as the single source of truth for automated agent orchestration.
+Autonomous agents and LLM scrapers can query [`llms.txt`](llms.txt) for structured metadata, schema contracts, invariant declarations, and tool definitions. Search engine crawlers are guided via [`robots.txt`](robots.txt) and [`sitemap.xml`](sitemap.xml), which index all live public portal pages while excluding internal tooling (`/_tools/`, `/.github/`, `/tests/`).
 
 ---
 
@@ -511,3 +517,5 @@ Detailed release notes and historical milestones are tracked in accordance with 
 `open201miles.github.io` guarantees 100% zero-egress static execution. For full security disclosures, vulnerability reporting procedures, supported versions, and our binding 48-hour response / 5-day triage SLA, please refer to [`SECURITY.md`](SECURITY.md).
 
 Distributed under the terms of the **MIT License** — see [LICENSE](LICENSE) and [NOTICE](NOTICE) for details.
+
+*Concept & approval: Geiger · Text assistance: LLM-assisted · Image: AI-generated*
