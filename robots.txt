@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /_tools/
+Disallow: /.github/
+Disallow: /tests/
+
+Sitemap: https://open201miles.github.io/sitemap.xml
