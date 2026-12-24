@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Demo of the mile201 interface - 2026-12-24
+- New folder `demo/`: ten pages of the real interface with made-up data of a garden club. It has no host and saves nothing. The files are generated; do not edit them here. Source and build: `demo/build.mjs` in `open201miles/201miles-universal-gui` at `32fe96f`. The start page links to it.
+
 ### Security contact fallback - 2026-12-14
 - `SECURITY.md`, `CONTRIBUTING.md`, `THIRD_PARTY_LICENSES.txt` and the support section of `plugins.html` no longer name `security@ellmos.ai`, `lukas@open-bricks.org` and `support@lukasgeiger.com`, which do not accept mail. Reports go through the GitHub advisory form; if private reporting is not enabled, through a detail-free "Security contact request" issue. There is no monitored mailbox. The 48-hour / 5-business-day times are best-effort targets, not a contractual guarantee. `test_security_policy_contract` and the CONTRIBUTING contract test check the links and the absence of the dead addresses (no new test function). Text only; no page was rebuilt.
 
