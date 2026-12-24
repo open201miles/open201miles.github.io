@@ -1,0 +1,1 @@
+import{r as e}from"./task-returns.HwS8SfhV.js";import{r as t}from"./workspace-host.DdGCN77u.js";async function n(){if(document.querySelector(`[data-shared-task-board]`)){let e=await t();if(e===`mile201`||e===`signed-out`)return}for(let t of document.querySelectorAll(`[data-return-timeline]`))e(t)}n();

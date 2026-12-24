@@ -1,0 +1,1 @@
+import{r as e}from"./governance-reader.gxfcoQIK.js";e(`locks`);
