@@ -1,0 +1,1 @@
+var e=`bach_device_token`;function t(){try{let t=localStorage.getItem(e);return t&&!/[^\x21-\x7e]/.test(t)?t:null}catch{return null}}function n(){let n=t();return n?{current:()=>t()===n,affectedBy:t=>t.key===null||t.key===e}:null}function r(e={}){let n=new Headers(e),r=t();return r&&n.set(`Authorization`,`Bearer ${r}`),n}export{r as n,n as t};

@@ -1,0 +1,1 @@
+import{n as e}from"./library-redirect.Aj9P8cdD.js";location.replace(e(location.search));

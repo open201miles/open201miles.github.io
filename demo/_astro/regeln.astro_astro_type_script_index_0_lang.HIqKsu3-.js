@@ -1,0 +1,1 @@
+import{y as e}from"./governance-request.Lo2HcQV7.js";import{i as t,r as n,t as r}from"./governance-reader.gxfcoQIK.js";var i=e(location.search);i===`locks`&&location.replace(`/governance/sperren`),t(i),i===`status`?r():n(i);

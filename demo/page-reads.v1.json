@@ -1,0 +1,2474 @@
+{
+ "schema": "ellmos.gui.page-reads.v1",
+ "note": "Calls each page makes to the connected backend. required = the page cannot do its job without the read; optional = fallback, user action, detail or write. Methods are guarded where the call site states them. Maintained with the code; tests/page-reads.test.mjs binds it to src/.",
+ "layout": [
+  {
+   "method": "GET",
+   "path": "/api/gui/brand",
+   "required": false
+  },
+  {
+   "method": "GET",
+   "path": "/api/gui/backend-origin",
+   "required": false
+  },
+  {
+   "method": "GET",
+   "path": "/api/gui/capabilities",
+   "required": false
+  },
+  {
+   "method": "GET",
+   "path": "/api/domains/pins",
+   "required": false
+  },
+  {
+   "method": "POST",
+   "path": "/api/domains/{id}/pin",
+   "required": false,
+   "dynamic": true,
+   "found_in": "src/lib/domain-pins.mjs#setDomainPin"
+  },
+  {
+   "method": "GET",
+   "path": "/api/talk/config",
+   "required": false
+  },
+  {
+   "method": "POST",
+   "path": "/api/talk/config",
+   "required": false
+  },
+  {
+   "method": "POST",
+   "path": "/api/talk/reflex",
+   "required": false
+  },
+  {
+   "method": "POST",
+   "path": "/api/talk/turn",
+   "required": false
+  },
+  {
+   "method": "POST",
+   "path": "/api/talk/summon/ack",
+   "required": false
+  },
+  {
+   "method": "GET",
+   "path": "/api/system/cluster-cockpit",
+   "required": false
+  },
+  {
+   "method": "POST",
+   "path": "/api/voice/tts",
+   "required": false
+  },
+  {
+   "method": "POST",
+   "path": "/api/voice/stt",
+   "required": false
+  }
+ ],
+ "pages": {
+  "/ati": [
+   {
+    "method": "GET",
+    "path": "/api/ati/stats",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/ati/tasks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/ati/sessions",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/scanner/status",
+    "required": false
+   }
+  ],
+  "/chat": [
+   {
+    "method": "GET",
+    "path": "/api/agent-history/sessions",
+    "required": false,
+    "query": "source,problems,archive,limit,offset"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-history/sessions/{snapshot_id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/transcript-history.mjs#loadSession"
+   },
+   {
+    "method": "POST",
+    "path": "/api/chat-control/chat",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/chat-control/fork",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-history/sessions/{snapshot_id}/resume",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/chat-client.mjs#resumeWorker"
+   },
+   {
+    "method": "GET",
+    "path": "/api/chat-control/readiness",
+    "required": false,
+    "query": "chat_id,agent_id,model"
+   },
+   {
+    "method": "GET",
+    "path": "/api/prompt-library",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/chat-page.mjs#initialize"
+   },
+   {
+    "method": "GET",
+    "path": "/api/prompt-library/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/chat-page.mjs#initialize"
+   },
+   {
+    "method": "GET",
+    "path": "/api/chat-control/history",
+    "required": false
+   }
+  ],
+  "/connectors": [],
+  "/denkarium": [],
+  "/financial": [
+   {
+    "method": "GET",
+    "path": "/api/financial/status",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/financial/summary",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/financial/contracts",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/financial/insurances",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/financial/deadlines",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/financial/credits",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/financial/bank-accounts",
+    "required": false
+   }
+  ],
+  "/gesundheit": [
+   {
+    "method": "GET",
+    "path": "/api/life/providers",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/life/overview",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/contacts",
+    "required": false
+   }
+  ],
+  "/help": [
+   {
+    "method": "GET",
+    "path": "/api/help/topics",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/help/topics/{topic}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/help.astro#openHelpTopic"
+   },
+   {
+    "method": "GET",
+    "path": "/api/domains/modules",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/help/doc-audit",
+    "required": false
+   }
+  ],
+  "/inbox": [],
+  "/kontakte": [
+   {
+    "method": "GET",
+    "path": "/api/contacts",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/contacts",
+    "required": false
+   }
+  ],
+  "/maintenance": [
+   {
+    "method": "GET",
+    "path": "/api/wartung/status",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/daemon/status",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/locks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/memory/cognitive-state",
+    "required": false
+   }
+  ],
+  "/modules": [
+   {
+    "method": "GET",
+    "path": "/api/ocean/stack-bindings",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/ocean/transfer-contracts",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/modules",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/modules/refresh",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/modules/catalog",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/modules/install/preview",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/WorkspaceModules.astro#runModuleAction"
+   },
+   {
+    "method": "POST",
+    "path": "/api/modules/install/apply",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/WorkspaceModules.astro#runModuleAction"
+   },
+   {
+    "method": "POST",
+    "path": "/api/modules/remove/preview",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/WorkspaceModules.astro#runModuleAction"
+   },
+   {
+    "method": "POST",
+    "path": "/api/modules/remove/apply",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/WorkspaceModules.astro#runModuleAction"
+   }
+  ],
+  "/persoenlich": [
+   {
+    "method": "GET",
+    "path": "/api/life/overview",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/life/providers",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/contacts",
+    "required": false
+   }
+  ],
+  "/sensation": [
+   {
+    "method": "GET",
+    "path": "/api/permissions",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/permissions",
+    "required": false
+   }
+  ],
+  "/sessions": [],
+  "/steuer": [
+   {
+    "method": "GET",
+    "path": "/api/steuer/dokumente/unlinked",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/financial/status",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/financial/summary",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/financial/insurances",
+    "required": false
+   }
+  ],
+  "/talk": [
+   {
+    "method": "GET",
+    "path": "/api/talk/state",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/voice/tts",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/talk/reflex",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/talk/turn",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/talk/directive",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/voice/stt",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/voice/status",
+    "required": false
+   }
+  ],
+  "/tools": [],
+  "/": [
+   {
+    "method": "GET",
+    "path": "/api/personal/counts",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/workers",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/core-agents",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks",
+    "required": true,
+    "query": "status=pending,in_progress&limit=5"
+   },
+   {
+    "method": "GET",
+    "path": "/api/status",
+    "required": false
+   }
+  ],
+  "/tasks": [
+   {
+    "method": "GET",
+    "path": "/api/tasks",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}/lease",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-lease-panel.mjs#loadTaskLeaseRows"
+   },
+   {
+    "method": "GET",
+    "path": "/api/task-assignees",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/assignees",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}/result",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/tasks.astro#loadTaskResult"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}/result/document",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/tasks.astro#(module)"
+   },
+   {
+    "method": "POST",
+    "path": "/api/tasks/{id}/result/accept",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/tasks.astro#(module)"
+   },
+   {
+    "method": "POST",
+    "path": "/api/tasks/{id}/result/correction",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/tasks.astro#(module)"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}/result/history",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/tasks.astro#loadTaskResultHistory"
+   },
+   {
+    "method": "POST",
+    "path": "/api/tasks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/task-capabilities",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/tasks.astro#openTask"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}/worker-policy",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-worker-policy-settings.mjs#readTaskWorkerPolicy"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/tasks/{id}/worker-policy",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-worker-policy-settings.mjs#writeTaskWorkerPolicy"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/tasks.astro#(module)"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/tasks.astro#completeTask"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/TaskCreateForm.astro#(module)"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}/lease",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-hindrances.mjs#readNativeTaskLease"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}/worker-policy",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-hindrances.mjs#readNativeTaskPolicy"
+   },
+   {
+    "method": "GET",
+    "path": "/api/task-returns",
+    "required": false,
+    "query": "ids"
+   },
+   {
+    "method": "GET",
+    "path": "/api/task-returns/timeline",
+    "required": false,
+    "query": "hours,limit,task_id"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-tasks.mjs#getMile201Task"
+   },
+   {
+    "method": "PATCH",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-tasks.mjs#updateMile201Task"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/blueprints/{id}/runs/{run}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-permissions.mjs#fetchResult"
+   }
+  ],
+  "/life": [
+   {
+    "method": "GET",
+    "path": "/api/agenda",
+    "required": false,
+    "query": "horizon"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agenda/export",
+    "required": false,
+    "query": "format,horizon"
+   },
+   {
+    "method": "GET",
+    "path": "/api/calendar/profiles",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/calendar/export",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/calendar/events",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/routines",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks",
+    "required": true,
+    "query": "assigned_to=user",
+    "dynamic": true,
+    "found_in": "src/pages/life.astro#loadUserTasks"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agents",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/life/providers",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/calendar/events",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/task-capabilities",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/routines/{id}/complete",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/life.astro#renderPersonalRoutines"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/routines/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/life.astro#renderPersonalRoutines"
+   },
+   {
+    "method": "GET",
+    "path": "/api/task-assignees",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/assignees",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/tasks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/TaskCreateForm.astro#(module)"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/routines/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/life.astro#savePersonalRoutine"
+   },
+   {
+    "method": "POST",
+    "path": "/api/routines",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/financial/summary",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/financial/wishlist",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/life/overview",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/calendar/events/{id}/mirror",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/life.astro#runEventSiloAction"
+   },
+   {
+    "method": "POST",
+    "path": "/api/calendar/events/{id}/transfer",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/life.astro#runEventSiloAction"
+   },
+   {
+    "method": "POST",
+    "path": "/api/calendar/events/{id}/clone",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/life.astro#runEventSiloAction"
+   }
+  ],
+  "/memory": [
+   {
+    "method": "GET",
+    "path": "/api/memory/cognitive-state",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/memory/facts",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/memory/lessons",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/memory/search",
+    "required": false,
+    "query": "q"
+   },
+   {
+    "method": "POST",
+    "path": "/api/memory/facts",
+    "required": false
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/memory/facts/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/memory.astro#deleteFact"
+   },
+   {
+    "method": "POST",
+    "path": "/api/memory/lessons",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/memory/lessons/{id}/toggle",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/memory.astro#toggleLesson"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/memory/lessons/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/memory.astro#deleteLesson"
+   }
+  ],
+  "/domains": [
+   {
+    "method": "GET",
+    "path": "/api/domains/installed",
+    "required": true,
+    "query": "scope=all&probe=true"
+   }
+  ],
+  "/artefakte": [
+   {
+    "method": "GET",
+    "path": "/api/artefakte",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/artifacts/content",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/artifacts/download",
+    "required": false
+   }
+  ],
+  "/governance": [
+   {
+    "method": "GET",
+    "path": "/api/governance/status",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/gui/capabilities",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/hooks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/permission-matrix",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/gui/capabilities",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/governance-request.mjs#createGovernanceRequest"
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/hooks",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/governance-request.mjs#createGovernanceRequest"
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/permission-matrix",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/governance-request.mjs#createGovernanceRequest"
+   }
+  ],
+  "/governance/regeln": [
+   {
+    "method": "GET",
+    "path": "/api/governance/status",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/decision-rules",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/gui/capabilities",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/policy-registry",
+    "required": true,
+    "dynamic": true,
+    "found_in": "src/scripts/governance-reader.mjs#load"
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/decisions",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/governance-reader.mjs#load"
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/policies",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/governance-reader.mjs#load"
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/effective-policy",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/governance-reader.mjs#load"
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/policy-registry",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/governance-request.mjs#createGovernanceRequest"
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/decisions",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/governance-request.mjs#createGovernanceRequest"
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/policies",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/governance-request.mjs#createGovernanceRequest"
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/effective-policy",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/governance-request.mjs#createGovernanceRequest"
+   }
+  ],
+  "/governance/sperren": [
+   {
+    "method": "GET",
+    "path": "/api/governance/locks",
+    "required": true,
+    "dynamic": true,
+    "found_in": "src/scripts/governance-reader.mjs#load"
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/locks",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/governance-request.mjs#createGovernanceRequest"
+   }
+  ],
+  "/governance/hooks": [
+   {
+    "method": "GET",
+    "path": "/api/governance/hooks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/hooks",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/governance-request.mjs#createGovernanceRequest"
+   }
+  ],
+  "/governance/rechte": [
+   {
+    "method": "GET",
+    "path": "/api/governance/permission-matrix",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/permission-matrix",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/governance-request.mjs#createGovernanceRequest"
+   }
+  ],
+  "/governance/logs": [
+   {
+    "method": "GET",
+    "path": "/api/governance/audit",
+    "required": true,
+    "query": "limit=100"
+   }
+  ],
+  "/governance/usecases": [
+   {
+    "method": "GET",
+    "path": "/api/usecases",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/usecases/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/governance/usecases.astro#open"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/usecases/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/governance/usecases.astro#(module)"
+   },
+   {
+    "method": "POST",
+    "path": "/api/usecases",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/usecases/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/governance/usecases.astro#(module)"
+   },
+   {
+    "method": "POST",
+    "path": "/api/usecases/{id}/test",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/governance/usecases.astro#(module)"
+   },
+   {
+    "method": "POST",
+    "path": "/api/usecases/test-all",
+    "required": false
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/usecases/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/governance/usecases.astro#(module)"
+   }
+  ],
+  "/governance/funk": [],
+  "/routinen": [
+   {
+    "method": "GET",
+    "path": "/api/daemon/jobs",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/recurring",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/daemon/status",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/routines",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/automations",
+    "required": false
+   },
+   {
+    "method": "PUT",
+    "path": "/api/daemon/jobs/{id}/toggle",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/routines.mjs#run"
+   },
+   {
+    "method": "POST",
+    "path": "/api/daemon/jobs/{id}/run",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/routines.mjs#run"
+   },
+   {
+    "method": "POST",
+    "path": "/api/recurring/trigger/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/routines.mjs#run"
+   },
+   {
+    "method": "POST",
+    "path": "/api/routines/{id}/complete",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/routines.mjs#run"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-triggers",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/scheduler/status",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/core-agents",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/blueprints",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-triggers/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-triggers.mjs#get"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-triggers",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-triggers.mjs#write"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/agent-triggers/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-triggers.mjs#write"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/agent-triggers/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-triggers.mjs#write"
+   }
+  ],
+  "/settings": [
+   {
+    "method": "GET",
+    "path": "/api/system/models/tuning",
+    "required": false
+   },
+   {
+    "method": "PUT",
+    "path": "/api/system/models/tuning",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/gui/backend-origin",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/worker-policy",
+    "required": false
+   },
+   {
+    "method": "PUT",
+    "path": "/api/system/worker-policy",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/abort-notice-settings",
+    "required": false
+   },
+   {
+    "method": "PUT",
+    "path": "/api/system/abort-notice-settings",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/cluster-cockpit",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/setup/ocean-map",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/settings/theme",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/learning/nemofold/stats",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/learning/nemofold/candidates",
+    "required": true,
+    "query": "status=all"
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/external-artifacts",
+    "required": true
+   },
+   {
+    "method": "PUT",
+    "path": "/api/settings/theme",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/settings/ui",
+    "required": true
+   },
+   {
+    "method": "PUT",
+    "path": "/api/settings/ui",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/learning/nemofold/candidates/{id}/approve",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/settings.astro#approveNemoFoldCandidate"
+   },
+   {
+    "method": "POST",
+    "path": "/api/learning/nemofold/candidates/{id}/reject",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/settings.astro#rejectNemoFoldCandidate"
+   },
+   {
+    "method": "POST",
+    "path": "/api/learning/nemofold/synthesize",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/system/external-artifacts/import",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/worker-model-principals",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/system/fackel",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/openrouter/status",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/openrouter/models",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/models/resource-reserve",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/model-resource-reserve.mjs#fetchResourceReserve"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/system/models/resource-reserve",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/model-resource-reserve.mjs#saveResourceReserve"
+   },
+   {
+    "method": "GET",
+    "path": "/api/chat-provider",
+    "required": false
+   },
+   {
+    "method": "PUT",
+    "path": "/api/chat-provider",
+    "required": false
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/chat-provider",
+    "required": false
+   }
+  ],
+  "/agenten/blueprints": [
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/blueprints",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/agenten/teams",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#loadData"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#loadData"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/tools",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#loadData"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/contractus-presets",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#loadData"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/governance-presets",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#loadData"
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/core-agents",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/core-prompts",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/workers/models",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/start",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#runBlueprint"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/materialize",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#initializeStudio"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/agent-studio/blueprints/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#handleBlueprintGridClick"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/synthesize-prompt",
+    "required": false
+   },
+   {
+    "method": "PUT",
+    "path": "/api/system/core-prompts/{key}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#mutatePrompt"
+   },
+   {
+    "method": "POST",
+    "path": "/api/system/core-prompts/{key}/reset",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#mutatePrompt"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agenten/teams/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#initializeStudio"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agenten/teams",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/blueprints/{id}/revisions",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/blueprint-revisions.mjs#readHistory"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/blueprints/{id}/revisions/{version}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/blueprint-revisions.mjs#readRevision"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/blueprints/{id}/revisions/diff",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/blueprint-revisions.mjs#readRevisionDiff"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/revisions/{version}/restore",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/blueprint-revisions.mjs#restoreRevision"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agenten/library",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/gui/capabilities",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/library",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/subscription-agents/compose",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/chat-provider",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/materialize",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#setUpMile201Agent"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/materialize",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-permissions.mjs#savePermissions"
+   }
+  ],
+  "/agenten/subscription-agents": [],
+  "/agenten/fabrika": [],
+  "/agenten/marblerun": [
+   {
+    "method": "GET",
+    "path": "/api/marblerun/catalog",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/marblerun/runs/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/marblerun-studio.mjs#initialize"
+   },
+   {
+    "method": "POST",
+    "path": "/api/marblerun/chains/{id}/run",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/marblerun-studio.mjs#initialize"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/marblerun/chains/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/marblerun-studio.mjs#render"
+   },
+   {
+    "method": "POST",
+    "path": "/api/marblerun/runs/{id}/stop",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/marblerun-studio.mjs#render"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/marblerun/chains/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/marblerun-studio.mjs#initialize"
+   },
+   {
+    "method": "POST",
+    "path": "/api/marblerun/chains",
+    "required": false
+   }
+  ],
+  "/agenten/running": [
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/runs",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/slots",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/talk/summon",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/core-agents",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/core-agents/timeline",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}/lease-events",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-timeline.mjs#loadTaskLeaseEvents"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-history/tasks/{id}/lease-events",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-timeline.mjs#loadTaskLeaseEvents"
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/cluster-cockpit",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/openrouter/status",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/openrouter/models",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/workers",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/worker-queue",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/workers/blueprint",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/workers/models",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/agenten/teams",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/marblerun/chains",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/blueprints",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/workers/{id}/configuration",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#editWorkerConfiguration"
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/workers/{id}/configuration",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#prepareTaskPinFromQuery"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-continuation.mjs#inspectTaskContinuation"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}/lease",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/task-continuation.mjs#inspectTaskContinuation"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/source",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#refreshWorkerSkills"
+   },
+   {
+    "method": "POST",
+    "path": "/api/system/workers",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/system/workers/{id}/configuration",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#createWorkerFromBlueprint"
+   },
+   {
+    "method": "POST",
+    "path": "/api/system/workers/{id}/{action}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#runWorkerAction"
+   },
+   {
+    "method": "POST",
+    "path": "/api/system/workers/{id}/delete",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#deleteWorker"
+   },
+   {
+    "method": "POST",
+    "path": "/api/system/fackel",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/agenten/teams/{id}/beseelen",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#saveTeamBeseelung"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/agenten/teams/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#deleteTeamFromRunning"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/materialize",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/agent-template-picker.mjs#(module)"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/system/core-agents/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#saveCoreSlot"
+   },
+   {
+    "method": "POST",
+    "path": "/api/system/core-agents",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/system/core-agents/{id}/reset",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#resetCoreSlot"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/system/core-agents/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#deleteCoreSlot"
+   },
+   {
+    "method": "POST",
+    "path": "/api/system/core-agents/{id}/toggle",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/agenten/running.astro#toggleCoreSlot"
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/workers/{id}/configuration",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/worker-selection-policy.mjs#loadPolicy"
+   },
+   {
+    "method": "POST",
+    "path": "/api/fackel",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/slots",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/task-returns",
+    "required": false,
+    "query": "ids"
+   },
+   {
+    "method": "GET",
+    "path": "/api/task-returns/timeline",
+    "required": false,
+    "query": "hours,limit,task_id"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-history/sessions",
+    "required": false,
+    "query": "source,problems,archive,limit,offset"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-history/sessions/{snapshot_id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/transcript-history.mjs#loadSession"
+   },
+   {
+    "method": "POST",
+    "path": "/api/chat-control/chat",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/chat-control/fork",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-history/sessions/{snapshot_id}/resume",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/chat-client.mjs#resumeWorker"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/start",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-agents.mjs#startMile201Agent"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/runs/{run}/stop",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-agents.mjs#stopMile201Agent"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/materialize",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-agents.mjs#setMile201AutoWork"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agents/{id}/memory",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-memory.mjs#loadAgentMemory"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agents/{id}/memory",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-memory.mjs#addAgentMemory"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/agents/{id}/memory/{entry}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-memory.mjs#removeAgentMemory"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agents/{id}/memory-mode",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-permissions.mjs#savePermissions"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/blueprints/{id}/runs/{run}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-permissions.mjs#fetchResult"
+   }
+  ],
+  "/agenten/sessions": [
+   {
+    "method": "GET",
+    "path": "/api/agent-history/sessions",
+    "required": true,
+    "query": "agent_id,limit"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-history/sessions/{snapshot_id}",
+    "required": true,
+    "dynamic": true,
+    "found_in": "src/lib/transcript-history.mjs#loadSession"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-history/tasks",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/memory/sessions",
+    "required": true,
+    "query": "limit=25"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agents",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/user-inbox",
+    "required": false
+   },
+   {
+    "method": "PATCH",
+    "path": "/api/user-inbox/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/user-inbox-tab.mjs#change"
+   },
+   {
+    "method": "GET",
+    "path": "/api/task-assignees",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/assignees",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/task-capabilities",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/tasks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/TaskCreateForm.astro#(module)"
+   },
+   {
+    "method": "GET",
+    "path": "/api/task-returns",
+    "required": false,
+    "query": "ids"
+   },
+   {
+    "method": "GET",
+    "path": "/api/task-returns/timeline",
+    "required": false,
+    "query": "hours,limit,task_id"
+   }
+  ],
+  "/user-inbox": [],
+  "/skills": [
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/library",
+    "required": true,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#refresh"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/catalog",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/library",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/source",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-client.mjs#loadSkill"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/capabilities/skills/{id}/source",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-client.mjs#saveSkill"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/history",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#loadHistory"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/history/{revision}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#(module)"
+   },
+   {
+    "method": "GET",
+    "path": "/api/learning/hermes/stats",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/learning/hermes/candidates",
+    "required": false,
+    "query": "status,limit"
+   },
+   {
+    "method": "GET",
+    "path": "/api/learning/hermes/candidates/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/SkillKeeper.astro#viewCandidateModal"
+   },
+   {
+    "method": "POST",
+    "path": "/api/learning/hermes/distill",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/learning/hermes/candidates/{id}/approve",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/SkillKeeper.astro#approveCandidate"
+   },
+   {
+    "method": "POST",
+    "path": "/api/learning/hermes/candidates/{id}/reject",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/SkillKeeper.astro#rejectCandidate"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/mcp/cookbooks",
+    "required": false
+   }
+  ],
+  "/skills/plugins": [
+   {
+    "method": "GET",
+    "path": "/api/capabilities/plugins/inventory",
+    "required": true,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#refresh"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/history",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#loadHistory"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/history/{id2}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#(module)"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/mcp/cookbooks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/source",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-client.mjs#loadSkill"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/capabilities/skills/{id}/source",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-client.mjs#saveSkill"
+   }
+  ],
+  "/skills/mcp": [
+   {
+    "method": "GET",
+    "path": "/api/capabilities/mcp/connections",
+    "required": true,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#refresh"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/mcp/cookbooks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/history",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#loadHistory"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/history/{id2}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#(module)"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/source",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-client.mjs#loadSkill"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/capabilities/skills/{id}/source",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-client.mjs#saveSkill"
+   }
+  ],
+  "/skills/software": [
+   {
+    "method": "GET",
+    "path": "/api/capabilities/software",
+    "required": true,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#refresh"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/history",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#loadHistory"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/history/{id2}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#(module)"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/mcp/cookbooks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/source",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-client.mjs#loadSkill"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/capabilities/skills/{id}/source",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-client.mjs#saveSkill"
+   }
+  ],
+  "/skills/ocean": [
+   {
+    "method": "GET",
+    "path": "/api/capabilities/ocean",
+    "required": true,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#refresh"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/history",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#loadHistory"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/history/{id2}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-ui.mjs#(module)"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/mcp/cookbooks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/{id}/source",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-client.mjs#loadSkill"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/capabilities/skills/{id}/source",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/capability-board-client.mjs#saveSkill"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/catalog",
+    "required": false
+   }
+  ],
+  "/daemon": [
+   {
+    "method": "GET",
+    "path": "/api/daemon/chains",
+    "required": true
+   },
+   {
+    "method": "POST",
+    "path": "/api/daemon/chains",
+    "required": false
+   },
+   {
+    "method": "PUT",
+    "path": "/api/daemon/chains/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/daemon-chains.mjs#createChainClient"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/daemon/chains/{id}/toggle",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/daemon-chains.mjs#createChainClient"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/daemon/chains/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/daemon-chains.mjs#createChainClient"
+   },
+   {
+    "method": "POST",
+    "path": "/api/daemon/chains/{id}/run",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/daemon-chains.mjs#createChainClient"
+   },
+   {
+    "method": "GET",
+    "path": "/api/daemon/chains/{id}/runs",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/daemon-chains.mjs#createChainClient"
+   },
+   {
+    "method": "GET",
+    "path": "/api/daemon/status",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/daemon/jobs",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/daemon/runs",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/wartung/status",
+    "required": false
+   }
+  ],
+  "/system/ocean": [
+   {
+    "method": "GET",
+    "path": "/api/system/cluster-cockpit",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/gui/backend-origin",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/catalog",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/modules/surfaces",
+    "required": false
+   }
+  ],
+  "/prompt-library": [
+   {
+    "method": "GET",
+    "path": "/api/prompt-library",
+    "required": true
+   },
+   {
+    "method": "POST",
+    "path": "/api/prompt-library",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/prompt-library/import-promptboard",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/prompt-library/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/prompt-library.mjs#createPromptClient"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/prompt-library/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/prompt-library.mjs#createPromptClient"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/prompt-library/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/prompt-library.mjs#createPromptClient"
+   }
+  ],
+  "/agenten/bibliothek": [],
+  "/notizen": [
+   {
+    "method": "GET",
+    "path": "/api/notes",
+    "required": true
+   },
+   {
+    "method": "POST",
+    "path": "/api/notes",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/notes/{id}/archive",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/notes-client.mjs#archiveNote"
+   },
+   {
+    "method": "POST",
+    "path": "/api/notes/{id}/unarchive",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/notes-client.mjs#unarchiveNote"
+   }
+  ],
+  "/foerderplaner": [
+   {
+    "method": "GET",
+    "path": "/api/report/readiness",
+    "required": true
+   },
+   {
+    "method": "POST",
+    "path": "/api/report/session/start",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/report/session/{session_id}/import",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/report-session.mjs#importFolder"
+   },
+   {
+    "method": "POST",
+    "path": "/api/report/session/{session_id}/profile",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/report-session.mjs#createProfile"
+   },
+   {
+    "method": "POST",
+    "path": "/api/report/session/{session_id}/prompt",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/report-session.mjs#buildPrompt"
+   },
+   {
+    "method": "POST",
+    "path": "/api/report/session/{session_id}/generate",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/report-session.mjs#generateReport"
+   }
+  ],
+  "/system/installation-updates": [
+   {
+    "method": "GET",
+    "path": "/api/installer/onboarding/preview",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/installer/profiles/{profile_id}/preview",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/installation-updates.mjs#(module)"
+   },
+   {
+    "method": "GET",
+    "path": "/api/gui/capabilities",
+    "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/gui/backend-origin",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/skills/library",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/installation-updates.mjs#loadSource"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/plugins/inventory",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/installation-updates.mjs#loadSource"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/mcp/connections",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/installation-updates.mjs#loadSource"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/software",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/installation-updates.mjs#loadSource"
+   },
+   {
+    "method": "GET",
+    "path": "/api/capabilities/ocean",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/installation-updates.mjs#loadSource"
+   },
+   {
+    "method": "GET",
+    "path": "/api/system/core-agents",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/permissions",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/talk/config",
+    "required": false
+   }
+  ]
+ }
+}
