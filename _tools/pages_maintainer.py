@@ -373,10 +373,13 @@ def verify_leak_gates(
             leaks[page] = found
     if leaks:
         raise MaintainerError(f"Leak-Gate: nichtöffentliche Namen: {leaks}")
+    # Der Name eines veroeffentlichten Skills ist in Skilltexten kein Geheimnis, auch wenn ein privates Modul so heisst.
+    published = {(skill.get("name") or "").lower() for skill in skill_list}
+    blocked_in_skills = blocked - (published - blocklist)
     for skill in skill_list:
         text = "\n".join(v for v in skill.values() if isinstance(v, str))
         views = _search_views(text)
-        for name in sorted(blocked):
+        for name in sorted(blocked_in_skills):
             for view in views:
                 hit = _name_pattern(name).search(view)
                 if not hit:

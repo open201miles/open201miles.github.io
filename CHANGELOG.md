@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Names of published skills in skill texts - 2026-12-28
+- The check of skill texts no longer warns about a name that is itself the name of a published skill. The fixed blocklist and all other parts of the pages stay strict.
+
 ### Leak gate reads encoded names - 2026-12-28
 - The name search also looks at the decoded page (HTML entities, URL encoding, escapes in embedded data, comment markers) and treats space, underscore and hyphen as the same separator.
 - A list entry must point to one of our own organizations and be public there. The fixed blocklist of the generator applies here too; if it cannot be read, the run stops.

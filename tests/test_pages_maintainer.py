@@ -254,6 +254,26 @@ def test_leak_gate_only_warns_about_skill_texts(tmp_path, monkeypatch, capsys):
     assert "Skill demo nennt fixture-hidden: uses fixture-hidden" in capsys.readouterr().err
 
 
+def test_leak_gate_allows_names_of_published_skills_in_skill_texts(tmp_path, monkeypatch, capsys):
+    site, ai = _leak_fixture(tmp_path, monkeypatch, {"something-else"})
+    (site / "ecosystem.html").write_text("const REPOS=[];", encoding="utf-8")
+    monkeypatch.setattr(maintainer, "_generator_blocklist", lambda _builder: {"always-hidden"})
+    names = ["Fixture-Hidden", "always-hidden"]
+    (ai / ".SKILLS" / "registry" / "components.json").write_text('{"components": [{}, {}]}', encoding="utf-8")
+    skills = json.dumps([{"name": name, "text": f"uses {name}"} for name in names])
+    (site / "skills.html").write_text(f"const SKILLS={skills};", encoding="utf-8")
+
+    maintainer.verify_leak_gates(site, ai)
+
+    err = capsys.readouterr().err
+    assert "nennt fixture-hidden" not in err
+    assert "nennt always-hidden" in err, "the fixed list stays strict"
+
+    _append(site / "skills.html", "<p>fixture-hidden</p>")
+    with pytest.raises(maintainer.MaintainerError, match="fixture-hidden"):
+        maintainer.verify_leak_gates(site, ai)
+
+
 def test_leak_gate_rejects_excluded_id_list(tmp_path, monkeypatch):
     site, ai = _leak_fixture(tmp_path, monkeypatch, {"fixture-hidden"})
     _append(site / "stack-composer.html", '"filtered_out_ids": []')
