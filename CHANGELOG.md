@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Leak gate follows GitHub visibility - 2026-12-28
+- A module name that is a public repository on GitHub is no longer reported as a leak, even if the module catalog still calls it private. A permanently private module that is publicly visible, or an unavailable repository list, aborts the run.
+
 ### Demo of the mile201 interface - 2026-12-24
 - New folder `demo/`: ten pages of the real interface with made-up data of a garden club. It has no host and saves nothing. The files are generated; do not edit them here. Source and build: `demo/build.mjs` in `open201miles/201miles-universal-gui` at `32fe96f`. The start page links to it.
 

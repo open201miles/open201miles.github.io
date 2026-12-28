@@ -9,15 +9,26 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
 from pathlib import Path
 
+# Aeltere Projekte liegen weiter hier.
+LEGACY_ORG = "ellmos-ai"
+TOOLS_ORG = "13upto200"
 WINDOW_DAYS = 7
 WINDOW_ANCHOR = dt.datetime(2026, 1, 5, tzinfo=dt.timezone.utc)
 SITE_FILES = (".nojekyll", "index.html", "ecosystem.html", "skills.html", "bundles.html", "stack-composer.html")
 CONTENT_FILES = ("index.html", "ecosystem.html", "skills.html", "bundles.html", "stack-composer.html")
+# Nur auf der Composer-Seite erlaubt: oeffentliche Projekte, die der Katalog unter anderem Namen fuehrt.
+COMPOSER_NAME_EXCEPTIONS = (
+    # Katalog-ID und Anzeigename; das Repo laut Katalog leitet auf 13upto200/automizer-for-claude-desktop.
+    "claude-desktop-automizer",
+    "claude desktop automizer",
+    "ellmos-unified-gui",  # leitet auf open201miles/201miles-operator-console
+)
 
 
 class MaintainerError(RuntimeError):
@@ -218,34 +229,120 @@ def _run_python(script: Path, *, cwd: Path, env: dict[str, str], args: tuple[str
     return combined
 
 
-def verify_leak_gates(repo: Path, ai_root: Path) -> dict:
+def _public_repo_names(orgs: tuple[str, ...]) -> set[str]:
+    """Namen der oeffentlichen Repos (kleingeschrieben). Ohne Antwort Abbruch."""
+    gh = shutil.which("gh")
+    if not gh:
+        raise MaintainerError("Leak-Gate: gh nicht gefunden, oeffentliche Repos nicht pruefbar")
+    names: set[str] = set()
+    for org in orgs:
+        try:
+            result = subprocess.run(
+                [gh, "repo", "list", org, "--visibility", "public", "--limit", "1000", "--json", "name"],
+                capture_output=True, text=True, encoding="utf-8", timeout=120, check=True,
+            )
+            found = {entry["name"].lower() for entry in json.loads(result.stdout)}
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as exc:
+            raise MaintainerError(f"Leak-Gate: gh repo list {org} fehlgeschlagen: {exc}") from exc
+        if not found:
+            raise MaintainerError(f"Leak-Gate: keine oeffentlichen Repos fuer {org} gemeldet")
+        names |= found
+    return names
+
+
+def _repo_names(module: dict) -> set[str]:
+    """Namen, unter denen das Repo eines Moduls auftauchen kann (auch nach der Umbenennung)."""
+    short = re.sub(r"^(ellmos|ocean)-", "", module["id"])
+    url = (module.get("source_of_truth") or {}).get("repository") or ""
+    names = {module["id"], f"201miles-{short}", url.rstrip("/").split("/")[-1].removesuffix(".git")}
+    return {name.lower() for name in names if name}
+
+
+def _blocked_names(modules: list[dict], public: set[str]) -> set[str]:
+    """Kleingeschriebene Namen, die auf keiner Seite stehen duerfen (alle Schreibweisen
+    nicht oeffentlicher Module). Was GitHub als oeffentlich meldet, ist erlaubt."""
+    names: set[str] = set()
+    never: set[str] = set()
+    for module in modules:
+        if module.get("visibility") == "public" and not (
+            {"visibility_policy", "visibility_policy_reason"} & module.keys()
+        ):
+            continue
+        spellings = _repo_names(module) | {(module.get("display_name") or "").lower()}
+        names |= spellings
+        if module.get("visibility_policy") == "permanent-private":
+            never |= spellings
+    return (names - public - {""}) | (never - {""})
+
+
+def _name_pattern(name: str) -> re.Pattern[str]:
+    return re.compile(r"(?<![\w-])" + re.escape(name) + r"(?:-private)?(?![\w-])", re.I)
+
+
+def verify_leak_gates(repo: Path, ai_root: Path, org: str = "open201miles") -> dict:
     modules = json.loads(
         (ai_root / ".MODULES" / "modules.catalog.json").read_text(encoding="utf-8")
     )["modules"]
-    index = (repo / "index.html").read_text(encoding="utf-8")
-    private_ids = sorted(
-        module["id"] for module in modules if module.get("visibility") != "public"
+    public = _public_repo_names((org, LEGACY_ORG, TOOLS_ORG))
+    exposed = sorted(
+        module["id"] for module in modules
+        if module.get("visibility_policy") == "permanent-private" and _repo_names(module) & public
     )
-    eco = (repo / "ecosystem.html").read_text(encoding="utf-8")
-    leaks = [module_id for module_id in private_ids if module_id in index or module_id in eco]
-    if leaks:
-        raise MaintainerError(f"Leak-Gate: nichtöffentliche Modul-IDs in index.html/ecosystem.html: {leaks}")
-    forbidden = [token for token in ('vis:"priv"', 'vis:"cand"') if token in index]
-    if forbidden:
-        raise MaintainerError(f"Leak-Gate: private Sichtbarkeitsmarker in index.html: {forbidden}")
+    if exposed:
+        raise MaintainerError(
+            f"Leak-Gate: DAUERHAFT PRIVATE Module sind auf GitHub oeffentlich sichtbar: {exposed}. "
+            "Sofort die Sichtbarkeit pruefen."
+        )
     for name in CONTENT_FILES:
         path = repo / name
         if not path.is_file() or path.stat().st_size == 0:
             raise MaintainerError(f"Build-Artefakt fehlt oder ist leer: {name}")
-    skills = _json_array_after((repo / "skills.html").read_text(encoding="utf-8"), "const SKILLS=")
+    pages = {name: (repo / name).read_text(encoding="utf-8") for name in CONTENT_FILES}
+
+    # Skilltexte nennen auch Fremdes und Historisches: hart geprueft wird dort nur das Geruest.
+    sk = pages["skills.html"]
+    skill_list = _json_array_after(sk, "const SKILLS=")
+    start = sk.index("const SKILLS=") + len("const SKILLS=")
+    _, length = json.JSONDecoder().raw_decode(sk[start:].lstrip())
+    end = len(sk) - len(sk[start:].lstrip()) + length
+    checked = {**pages, "skills.html": sk[:start] + sk[end:]}
+
+    fields = [name for name, text in checked.items() if "filtered_out_ids" in text]
+    if fields:
+        raise MaintainerError(f"Leak-Gate: Feld filtered_out_ids in {fields}")
+    for entry in _json_array_after(pages["ecosystem.html"], "const REPOS="):
+        name = entry["name"].lower()
+        if name not in public or entry["url"].rstrip("/").split("/")[-1].lower() != name:
+            raise MaintainerError(
+                f"Leak-Gate: Listeneintrag {entry['name']} ist kein oeffentliches Repo dieses Namens"
+            )
+    blocked = _blocked_names(modules, public)
+    leaks = {}
+    for page, text in checked.items():
+        allowed = COMPOSER_NAME_EXCEPTIONS if page == "stack-composer.html" else ()
+        found = sorted(n for n in blocked - set(allowed) if _name_pattern(n).search(text))
+        if found:
+            leaks[page] = found
+    if leaks:
+        raise MaintainerError(f"Leak-Gate: nichtöffentliche Namen: {leaks}")
+    for skill in skill_list:
+        text = "\n".join(v for v in skill.values() if isinstance(v, str))
+        for name in sorted(blocked):
+            hit = _name_pattern(name).search(text)
+            if hit:
+                line = text[text.rfind("\n", 0, hit.start()) + 1:].split("\n", 1)[0].strip()
+                print(f"WARNUNG skills.html: Skill {skill.get('name')} nennt {name}: {line[:200]}", file=sys.stderr)
+    forbidden = [token for token in ('vis:"priv"', 'vis:"cand"') if token in pages["index.html"]]
+    if forbidden:
+        raise MaintainerError(f"Leak-Gate: private Sichtbarkeitsmarker in index.html: {forbidden}")
     expected_skills = _canonical_skill_count(ai_root)
-    if len(skills) != expected_skills:
+    if len(skill_list) != expected_skills:
         raise MaintainerError(
-            f"Skill-Zahl nach Build driftet: Site={len(skills)}, Registry={expected_skills}"
+            f"Skill-Zahl nach Build driftet: Site={len(skill_list)}, Registry={expected_skills}"
         )
     return {
-        "private_module_ids_checked": len(private_ids),
-        "skill_count": len(skills),
+        "private_module_ids_checked": sum(m.get("visibility") != "public" for m in modules),
+        "skill_count": len(skill_list),
         "artifacts": list(CONTENT_FILES),
     }
 
@@ -323,7 +420,7 @@ def run_maintainer(
         env["ELLMOS_PAGES_SITE"] = str(repo)
         generator_output = _run_python(generator, cwd=ai_root, env=env, args=tuple(gen_args))
         builder_output = _run_python(builder, cwd=ai_root, env=env, args=tuple(build_args))
-        gates = verify_leak_gates(repo, ai_root)
+        gates = verify_leak_gates(repo, ai_root, org)
         changed, commit = _commit_if_changed(repo)
         if push and changed:
             _git(repo, "push", "origin", "HEAD")
