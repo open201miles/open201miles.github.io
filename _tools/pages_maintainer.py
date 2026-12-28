@@ -9,11 +9,14 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
 from pathlib import Path
 
+# Aeltere Projekte liegen weiter hier.
+LEGACY_ORG = "ellmos-ai"
 WINDOW_DAYS = 7
 WINDOW_ANCHOR = dt.datetime(2026, 1, 5, tzinfo=dt.timezone.utc)
 SITE_FILES = (".nojekyll", "index.html", "ecosystem.html", "skills.html", "bundles.html", "stack-composer.html")
@@ -218,7 +221,36 @@ def _run_python(script: Path, *, cwd: Path, env: dict[str, str], args: tuple[str
     return combined
 
 
-def verify_leak_gates(repo: Path, ai_root: Path) -> dict:
+def _public_repo_names(orgs: tuple[str, ...]) -> set[str]:
+    """Namen der oeffentlichen Repos (kleingeschrieben). Ohne Antwort Abbruch."""
+    gh = shutil.which("gh")
+    if not gh:
+        raise MaintainerError("Leak-Gate: gh nicht gefunden, oeffentliche Repos nicht pruefbar")
+    names: set[str] = set()
+    for org in orgs:
+        try:
+            result = subprocess.run(
+                [gh, "repo", "list", org, "--visibility", "public", "--limit", "1000", "--json", "name"],
+                capture_output=True, text=True, encoding="utf-8", timeout=120, check=True,
+            )
+            found = {entry["name"].lower() for entry in json.loads(result.stdout)}
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as exc:
+            raise MaintainerError(f"Leak-Gate: gh repo list {org} fehlgeschlagen: {exc}") from exc
+        if not found:
+            raise MaintainerError(f"Leak-Gate: keine oeffentlichen Repos fuer {org} gemeldet")
+        names |= found
+    return names
+
+
+def _repo_names(module: dict) -> set[str]:
+    """Namen, unter denen das Repo eines Moduls auftauchen kann (auch nach der Umbenennung)."""
+    short = re.sub(r"^(ellmos|ocean)-", "", module["id"])
+    url = (module.get("source_of_truth") or {}).get("repository") or ""
+    names = {module["id"], f"201miles-{short}", url.rstrip("/").split("/")[-1].removesuffix(".git")}
+    return {name.lower() for name in names if name}
+
+
+def verify_leak_gates(repo: Path, ai_root: Path, org: str = "open201miles") -> dict:
     modules = json.loads(
         (ai_root / ".MODULES" / "modules.catalog.json").read_text(encoding="utf-8")
     )["modules"]
@@ -227,7 +259,21 @@ def verify_leak_gates(repo: Path, ai_root: Path) -> dict:
         module["id"] for module in modules if module.get("visibility") != "public"
     )
     eco = (repo / "ecosystem.html").read_text(encoding="utf-8")
-    leaks = [module_id for module_id in private_ids if module_id in index or module_id in eco]
+    public = _public_repo_names((org, LEGACY_ORG))
+    exposed = sorted(
+        module["id"] for module in modules
+        if module.get("visibility_policy") == "permanent-private" and _repo_names(module) & public
+    )
+    if exposed:
+        raise MaintainerError(
+            f"Leak-Gate: DAUERHAFT PRIVATE Module sind auf GitHub oeffentlich sichtbar: {exposed}. "
+            "Sofort die Sichtbarkeit pruefen."
+        )
+    # Ein auf GitHub oeffentlicher Name ist kein Leck, auch wenn der Katalog nachhaengt.
+    text = index + "\n" + eco
+    for name in sorted(public, key=len, reverse=True):
+        text = re.sub(r"(?<![\w-])" + re.escape(name) + r"(?![\w-])", "", text, flags=re.I)
+    leaks = [module_id for module_id in private_ids if module_id in text]
     if leaks:
         raise MaintainerError(f"Leak-Gate: nichtöffentliche Modul-IDs in index.html/ecosystem.html: {leaks}")
     forbidden = [token for token in ('vis:"priv"', 'vis:"cand"') if token in index]
@@ -323,7 +369,7 @@ def run_maintainer(
         env["ELLMOS_PAGES_SITE"] = str(repo)
         generator_output = _run_python(generator, cwd=ai_root, env=env, args=tuple(gen_args))
         builder_output = _run_python(builder, cwd=ai_root, env=env, args=tuple(build_args))
-        gates = verify_leak_gates(repo, ai_root)
+        gates = verify_leak_gates(repo, ai_root, org)
         changed, commit = _commit_if_changed(repo)
         if push and changed:
             _git(repo, "push", "origin", "HEAD")
