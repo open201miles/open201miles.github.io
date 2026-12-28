@@ -25,6 +25,8 @@ WINDOW_DAYS = 7
 WINDOW_ANCHOR = dt.datetime(2026, 1, 5, tzinfo=dt.timezone.utc)
 SITE_FILES = (".nojekyll", "index.html", "ecosystem.html", "skills.html", "bundles.html", "stack-composer.html")
 CONTENT_FILES = ("index.html", "ecosystem.html", "skills.html", "bundles.html", "stack-composer.html")
+# Skill -> Namen, die nur in dessen Text erlaubt sind: "backup" ruft dieses Werkzeug auf und muss es nennen.
+SKILL_NAME_EXCEPTIONS = {"backup": {"mac-backup"}}
 # Nur auf der Composer-Seite erlaubt: oeffentliche Projekte, die der Katalog unter anderem Namen fuehrt.
 COMPOSER_NAME_EXCEPTIONS = (
     # Katalog-ID und Anzeigename; das Repo laut Katalog leitet auf 13upto200/automizer-for-claude-desktop.
@@ -376,17 +378,20 @@ def verify_leak_gates(
     # Der Name eines veroeffentlichten Skills ist in Skilltexten kein Geheimnis, auch wenn ein privates Modul so heisst.
     published = {(skill.get("name") or "").lower() for skill in skill_list}
     blocked_in_skills = blocked - (published - blocklist)
+    mentions = []
     for skill in skill_list:
         text = "\n".join(v for v in skill.values() if isinstance(v, str))
         views = _search_views(text)
-        for name in sorted(blocked_in_skills):
+        for name in sorted(blocked_in_skills - SKILL_NAME_EXCEPTIONS.get(skill.get("name"), set())):
             for view in views:
                 hit = _name_pattern(name).search(view)
                 if not hit:
                     continue
                 line = view[view.rfind("\n", 0, hit.start()) + 1:].split("\n", 1)[0].strip()
-                print(f"WARNUNG skills.html: Skill {skill.get('name')} nennt {name}: {line[:200]}", file=sys.stderr)
+                mentions.append(f"Skill {skill.get('name')} nennt {name}: {line[:200]}")
                 break
+    if mentions:
+        raise MaintainerError("Leak-Gate: nichtöffentliche Namen in Skilltexten:\n" + "\n".join(mentions))
     forbidden = [token for token in ('vis:"priv"', 'vis:"cand"') if token in pages["index.html"]]
     if forbidden:
         raise MaintainerError(f"Leak-Gate: private Sichtbarkeitsmarker in index.html: {forbidden}")
