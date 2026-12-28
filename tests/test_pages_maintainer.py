@@ -4,6 +4,8 @@ import json
 import subprocess
 from pathlib import Path
 
+import pytest
+
 SCRIPT = Path(__file__).parents[1] / "_tools" / "pages_maintainer.py"
 SPEC = importlib.util.spec_from_file_location("pages_maintainer", SCRIPT)
 maintainer = importlib.util.module_from_spec(SPEC)
@@ -161,3 +163,49 @@ def test_append_day_log_records_open201miles_site(tmp_path):
 
     assert "open201miles.github.io [20261206T120000Z]" in content
     assert "ellmos-ai.github.io" not in content
+
+
+def _leak_fixture(tmp_path, monkeypatch, public, policy=None):
+    ai = tmp_path / "ai"
+    module = {"id": "fixture-hidden", "visibility": "private"}
+    if policy:
+        module["visibility_policy"] = policy
+    (ai / ".MODULES").mkdir(parents=True)
+    (ai / ".MODULES" / "modules.catalog.json").write_text(json.dumps({"modules": [module]}), encoding="utf-8")
+    (ai / ".SKILLS" / "registry").mkdir(parents=True)
+    (ai / ".SKILLS" / "registry" / "components.json").write_text('{"components": []}', encoding="utf-8")
+    site = tmp_path / "out"
+    site.mkdir()
+    for name in maintainer.CONTENT_FILES:
+        (site / name).write_text("x", encoding="utf-8")
+    (site / "ecosystem.html").write_text('"name": "fixture-hidden"', encoding="utf-8")
+    (site / "skills.html").write_text("const SKILLS=[];", encoding="utf-8")
+    monkeypatch.setattr(maintainer, "_public_repo_names", lambda _orgs: set(public))
+    return site, ai
+
+
+def test_leak_gate_allows_public_repo_that_catalog_calls_private(tmp_path, monkeypatch):
+    site, ai = _leak_fixture(tmp_path, monkeypatch, {"fixture-hidden"})
+
+    assert maintainer.verify_leak_gates(site, ai)["private_module_ids_checked"] == 1
+
+
+def test_leak_gate_rejects_name_that_is_not_public(tmp_path, monkeypatch):
+    site, ai = _leak_fixture(tmp_path, monkeypatch, {"something-else", "hidden"})
+
+    with pytest.raises(maintainer.MaintainerError, match="fixture-hidden"):
+        maintainer.verify_leak_gates(site, ai)
+
+
+def test_leak_gate_rejects_public_permanent_private_module(tmp_path, monkeypatch):
+    site, ai = _leak_fixture(tmp_path, monkeypatch, {"fixture-hidden"}, "permanent-private")
+
+    with pytest.raises(maintainer.MaintainerError, match="DAUERHAFT PRIVATE"):
+        maintainer.verify_leak_gates(site, ai)
+
+
+def test_leak_gate_fails_without_public_list(monkeypatch):
+    monkeypatch.setattr(maintainer.shutil, "which", lambda _name: None)
+
+    with pytest.raises(maintainer.MaintainerError, match="gh"):
+        maintainer._public_repo_names(("fixture-org",))
