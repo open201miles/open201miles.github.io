@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Leak gate reads encoded names - 2026-12-28
+- The name search also looks at the decoded page (HTML entities, URL encoding, escapes in embedded data, comment markers) and treats space, underscore and hyphen as the same separator.
+- A list entry must point to one of our own organizations and be public there. The fixed blocklist of the generator applies here too; if it cannot be read, the run stops.
+
 ### Leak gate follows GitHub visibility - 2026-12-28
 - A module name that is a public repository on GitHub is no longer reported as a leak, even if the module catalog still calls it private. A permanently private module that is publicly visible, or an unavailable repository list, aborts the run.
 
