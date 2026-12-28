@@ -23,9 +23,10 @@ SITE_FILES = (".nojekyll", "index.html", "ecosystem.html", "skills.html", "bundl
 CONTENT_FILES = ("index.html", "ecosystem.html", "skills.html", "bundles.html", "stack-composer.html")
 # Nur auf der Composer-Seite erlaubt: oeffentliche Projekte, die der Katalog unter anderem Namen fuehrt.
 COMPOSER_NAME_EXCEPTIONS = (
-    "claude-desktop-automizer",  # 13upto200/automizer-for-claude-desktop
-    "claude desktop automizer",  # dessen Anzeigename
-    "ellmos-unified-gui",  # frueherer Name von open201miles/201miles-operator-console
+    # Katalog-ID und Anzeigename; das Repo laut Katalog leitet auf 13upto200/automizer-for-claude-desktop.
+    "claude-desktop-automizer",
+    "claude desktop automizer",
+    "ellmos-unified-gui",  # leitet auf open201miles/201miles-operator-console
 )
 
 
