@@ -21,6 +21,12 @@ WINDOW_DAYS = 7
 WINDOW_ANCHOR = dt.datetime(2026, 1, 5, tzinfo=dt.timezone.utc)
 SITE_FILES = (".nojekyll", "index.html", "ecosystem.html", "skills.html", "bundles.html", "stack-composer.html")
 CONTENT_FILES = ("index.html", "ecosystem.html", "skills.html", "bundles.html", "stack-composer.html")
+# Nur auf der Composer-Seite erlaubt: oeffentliche Projekte, die der Katalog unter anderem Namen fuehrt.
+COMPOSER_NAME_EXCEPTIONS = (
+    "claude-desktop-automizer",  # 13upto200/automizer-for-claude-desktop
+    "claude desktop automizer",  # dessen Anzeigename
+    "ellmos-unified-gui",  # frueherer Name von open201miles/201miles-operator-console
+)
 
 
 class MaintainerError(RuntimeError):
@@ -250,15 +256,31 @@ def _repo_names(module: dict) -> set[str]:
     return {name.lower() for name in names if name}
 
 
+def _blocked_names(modules: list[dict], public: set[str]) -> set[str]:
+    """Kleingeschriebene Namen, die auf keiner Seite stehen duerfen (alle Schreibweisen
+    nicht oeffentlicher Module). Was GitHub als oeffentlich meldet, ist erlaubt."""
+    names: set[str] = set()
+    never: set[str] = set()
+    for module in modules:
+        if module.get("visibility") == "public" and not (
+            {"visibility_policy", "visibility_policy_reason"} & module.keys()
+        ):
+            continue
+        spellings = _repo_names(module) | {(module.get("display_name") or "").lower()}
+        names |= spellings
+        if module.get("visibility_policy") == "permanent-private":
+            never |= spellings
+    return (names - public - {""}) | (never - {""})
+
+
+def _name_pattern(name: str) -> re.Pattern[str]:
+    return re.compile(r"(?<![\w-])" + re.escape(name) + r"(?:-private)?(?![\w-])", re.I)
+
+
 def verify_leak_gates(repo: Path, ai_root: Path, org: str = "open201miles") -> dict:
     modules = json.loads(
         (ai_root / ".MODULES" / "modules.catalog.json").read_text(encoding="utf-8")
     )["modules"]
-    index = (repo / "index.html").read_text(encoding="utf-8")
-    private_ids = sorted(
-        module["id"] for module in modules if module.get("visibility") != "public"
-    )
-    eco = (repo / "ecosystem.html").read_text(encoding="utf-8")
     public = _public_repo_names((org, LEGACY_ORG))
     exposed = sorted(
         module["id"] for module in modules
@@ -269,29 +291,56 @@ def verify_leak_gates(repo: Path, ai_root: Path, org: str = "open201miles") -> d
             f"Leak-Gate: DAUERHAFT PRIVATE Module sind auf GitHub oeffentlich sichtbar: {exposed}. "
             "Sofort die Sichtbarkeit pruefen."
         )
-    # Ein auf GitHub oeffentlicher Name ist kein Leck, auch wenn der Katalog nachhaengt.
-    text = index + "\n" + eco
-    for name in sorted(public, key=len, reverse=True):
-        text = re.sub(r"(?<![\w-])" + re.escape(name) + r"(?![\w-])", "", text, flags=re.I)
-    leaks = [module_id for module_id in private_ids if module_id in text]
-    if leaks:
-        raise MaintainerError(f"Leak-Gate: nichtöffentliche Modul-IDs in index.html/ecosystem.html: {leaks}")
-    forbidden = [token for token in ('vis:"priv"', 'vis:"cand"') if token in index]
-    if forbidden:
-        raise MaintainerError(f"Leak-Gate: private Sichtbarkeitsmarker in index.html: {forbidden}")
     for name in CONTENT_FILES:
         path = repo / name
         if not path.is_file() or path.stat().st_size == 0:
             raise MaintainerError(f"Build-Artefakt fehlt oder ist leer: {name}")
-    skills = _json_array_after((repo / "skills.html").read_text(encoding="utf-8"), "const SKILLS=")
+    pages = {name: (repo / name).read_text(encoding="utf-8") for name in CONTENT_FILES}
+
+    # Skilltexte nennen auch Fremdes und Historisches: hart geprueft wird dort nur das Geruest.
+    sk = pages["skills.html"]
+    skill_list = _json_array_after(sk, "const SKILLS=")
+    start = sk.index("const SKILLS=") + len("const SKILLS=")
+    _, length = json.JSONDecoder().raw_decode(sk[start:].lstrip())
+    end = len(sk) - len(sk[start:].lstrip()) + length
+    checked = {**pages, "skills.html": sk[:start] + sk[end:]}
+
+    fields = [name for name, text in checked.items() if "filtered_out_ids" in text]
+    if fields:
+        raise MaintainerError(f"Leak-Gate: Feld filtered_out_ids in {fields}")
+    for entry in _json_array_after(pages["ecosystem.html"], "const REPOS="):
+        name = entry["name"].lower()
+        if name not in public or entry["url"].rstrip("/").split("/")[-1].lower() != name:
+            raise MaintainerError(
+                f"Leak-Gate: Listeneintrag {entry['name']} ist kein oeffentliches Repo dieses Namens"
+            )
+    blocked = _blocked_names(modules, public)
+    leaks = {}
+    for page, text in checked.items():
+        allowed = COMPOSER_NAME_EXCEPTIONS if page == "stack-composer.html" else ()
+        found = sorted(n for n in blocked - set(allowed) if _name_pattern(n).search(text))
+        if found:
+            leaks[page] = found
+    if leaks:
+        raise MaintainerError(f"Leak-Gate: nichtöffentliche Namen: {leaks}")
+    for skill in skill_list:
+        text = "\n".join(v for v in skill.values() if isinstance(v, str))
+        for name in sorted(blocked):
+            hit = _name_pattern(name).search(text)
+            if hit:
+                line = text[text.rfind("\n", 0, hit.start()) + 1:].split("\n", 1)[0].strip()
+                print(f"WARNUNG skills.html: Skill {skill.get('name')} nennt {name}: {line[:200]}", file=sys.stderr)
+    forbidden = [token for token in ('vis:"priv"', 'vis:"cand"') if token in pages["index.html"]]
+    if forbidden:
+        raise MaintainerError(f"Leak-Gate: private Sichtbarkeitsmarker in index.html: {forbidden}")
     expected_skills = _canonical_skill_count(ai_root)
-    if len(skills) != expected_skills:
+    if len(skill_list) != expected_skills:
         raise MaintainerError(
-            f"Skill-Zahl nach Build driftet: Site={len(skills)}, Registry={expected_skills}"
+            f"Skill-Zahl nach Build driftet: Site={len(skill_list)}, Registry={expected_skills}"
         )
     return {
-        "private_module_ids_checked": len(private_ids),
-        "skill_count": len(skills),
+        "private_module_ids_checked": sum(m.get("visibility") != "public" for m in modules),
+        "skill_count": len(skill_list),
         "artifacts": list(CONTENT_FILES),
     }
 
