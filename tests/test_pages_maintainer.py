@@ -267,3 +267,18 @@ def test_leak_gate_rejects_list_entry_under_foreign_url(tmp_path, monkeypatch):
 
     with pytest.raises(maintainer.MaintainerError, match="Listeneintrag"):
         maintainer.verify_leak_gates(site, ai)
+
+
+@pytest.mark.parametrize("policy, allowed", [(None, True), ("permanent-private", False)])
+def test_leak_gate_name_public_only_in_tools_org(tmp_path, monkeypatch, policy, allowed):
+    site, ai = _leak_fixture(tmp_path, monkeypatch, set(), policy)
+    (site / "ecosystem.html").write_text("const REPOS=[];", encoding="utf-8")
+    _append(site / "stack-composer.html", " fixture-hidden")
+    monkeypatch.setattr(maintainer, "_public_repo_names",
+                        lambda orgs: {"fixture-hidden"} if "13upto200" in orgs else {"other"})
+
+    if allowed:
+        assert maintainer.verify_leak_gates(site, ai)
+    else:
+        with pytest.raises(maintainer.MaintainerError, match="DAUERHAFT PRIVATE"):
+            maintainer.verify_leak_gates(site, ai)

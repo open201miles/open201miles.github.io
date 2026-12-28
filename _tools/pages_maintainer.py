@@ -17,6 +17,7 @@ from pathlib import Path
 
 # Aeltere Projekte liegen weiter hier.
 LEGACY_ORG = "ellmos-ai"
+TOOLS_ORG = "13upto200"
 WINDOW_DAYS = 7
 WINDOW_ANCHOR = dt.datetime(2026, 1, 5, tzinfo=dt.timezone.utc)
 SITE_FILES = (".nojekyll", "index.html", "ecosystem.html", "skills.html", "bundles.html", "stack-composer.html")
@@ -282,7 +283,7 @@ def verify_leak_gates(repo: Path, ai_root: Path, org: str = "open201miles") -> d
     modules = json.loads(
         (ai_root / ".MODULES" / "modules.catalog.json").read_text(encoding="utf-8")
     )["modules"]
-    public = _public_repo_names((org, LEGACY_ORG))
+    public = _public_repo_names((org, LEGACY_ORG, TOOLS_ORG))
     exposed = sorted(
         module["id"] for module in modules
         if module.get("visibility_policy") == "permanent-private" and _repo_names(module) & public
