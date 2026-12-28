@@ -174,13 +174,15 @@ def _leak_fixture(tmp_path, monkeypatch, public, policy=None):
     (ai / ".MODULES" / "modules.catalog.json").write_text(json.dumps({"modules": [module]}), encoding="utf-8")
     (ai / ".SKILLS" / "registry").mkdir(parents=True)
     (ai / ".SKILLS" / "registry" / "components.json").write_text('{"components": []}', encoding="utf-8")
+    (ai / "_scripts").mkdir()
+    (ai / "_scripts" / "build_pages_site.py").write_text('PRIVATE_GH_REPOS = ["Fixture-Listed"]\n', encoding="utf-8")
     site = tmp_path / "out"
     site.mkdir()
     for name in maintainer.CONTENT_FILES:
         (site / name).write_text("x", encoding="utf-8")
     (site / "ecosystem.html").write_text('const REPOS=[]; "name": "fixture-hidden"', encoding="utf-8")
     (site / "skills.html").write_text("const SKILLS=[];", encoding="utf-8")
-    monkeypatch.setattr(maintainer, "_public_repo_names", lambda _orgs: set(public))
+    monkeypatch.setattr(maintainer, "_public_repo_names", lambda _orgs: {"open201miles": set(public)})
     return site, ai
 
 
@@ -275,10 +277,79 @@ def test_leak_gate_name_public_only_in_tools_org(tmp_path, monkeypatch, policy, 
     (site / "ecosystem.html").write_text("const REPOS=[];", encoding="utf-8")
     _append(site / "stack-composer.html", " fixture-hidden")
     monkeypatch.setattr(maintainer, "_public_repo_names",
-                        lambda orgs: {"fixture-hidden"} if "13upto200" in orgs else {"other"})
+                        lambda orgs: {org: {"fixture-hidden"} if org == "13upto200" else {"other"} for org in orgs})
 
     if allowed:
         assert maintainer.verify_leak_gates(site, ai)
     else:
         with pytest.raises(maintainer.MaintainerError, match="DAUERHAFT PRIVATE"):
             maintainer.verify_leak_gates(site, ai)
+
+
+HIDDEN_FORMS = (
+    "<!--fixture-hidden-->", '"text": "a\\nfixture-hidden b"', "github.com%2Ffixture-hidden", "x%252Ffixture-hidden",
+    "Fixture hidden", "fixture_hidden", "fixture%20hidden", "fixture&#45;hidden", "fixture\\u002dhidden",
+    "fix\u00adture-hidden", "fixture_hidden_private", "C:\\\\fixture-hidden",
+)
+OTHER_WORDS = ("fixture-hidden-tool", "my-fixture-hidden", "fixturehidden", "fixture, hidden", "prefixture hidden")
+
+
+def _clean_site(tmp_path, monkeypatch, public=("something-else",)):
+    site, ai = _leak_fixture(tmp_path, monkeypatch, set(public))
+    (site / "ecosystem.html").write_text("const REPOS=[];", encoding="utf-8")
+    return site, ai
+
+
+@pytest.mark.parametrize("text", HIDDEN_FORMS)
+def test_leak_gate_finds_disguised_names(tmp_path, monkeypatch, text):
+    site, ai = _clean_site(tmp_path, monkeypatch)
+    _append(site / "index.html", f"<p>{text}</p>")
+
+    with pytest.raises(maintainer.MaintainerError, match="fixture-hidden"):
+        maintainer.verify_leak_gates(site, ai)
+
+
+@pytest.mark.parametrize("text", OTHER_WORDS)
+def test_leak_gate_leaves_other_words_alone(tmp_path, monkeypatch, text):
+    site, ai = _clean_site(tmp_path, monkeypatch)
+    _append(site / "index.html", f"<p>{text}</p>")
+
+    assert maintainer.verify_leak_gates(site, ai)
+
+
+@pytest.mark.parametrize("url, allowed", [
+    ("https://github.com/open201miles/open-thing", True),
+    ("https://github.com/someone-else/open-thing", False),
+    ("https://github.com/13upto200/open-thing", False),  # eigene Org, dort aber nicht oeffentlich
+    ("https://github.com.example.org/open201miles/open-thing", False),
+    ("https://example.org/?x=https://github.com/open201miles/open-thing", False),
+])
+def test_leak_gate_checks_account_of_list_entry(tmp_path, monkeypatch, url, allowed):
+    site, ai = _clean_site(tmp_path, monkeypatch, ("open-thing",))
+    entry = {"name": "open-thing", "url": url}
+    (site / "ecosystem.html").write_text(f"const REPOS={json.dumps([entry])};", encoding="utf-8")
+
+    if allowed:
+        assert maintainer.verify_leak_gates(site, ai)
+    else:
+        with pytest.raises(maintainer.MaintainerError, match="Listeneintrag"):
+            maintainer.verify_leak_gates(site, ai)
+
+
+def test_leak_gate_uses_blocklist_of_the_generator(tmp_path, monkeypatch):
+    # Auch dann gesperrt, wenn das Repo oeffentlich ist: Die Liste ist ausdruecklich.
+    site, ai = _clean_site(tmp_path, monkeypatch, ("fixture-listed",))
+    _append(site / "bundles.html", " fixture-listed")
+
+    with pytest.raises(maintainer.MaintainerError, match="fixture-listed"):
+        maintainer.verify_leak_gates(site, ai)
+
+
+@pytest.mark.parametrize("source", [None, "", "PRIVATE_GH_REPOS = []", "PRIVATE_GH_REPOS = load()", "PRIVATE_GH_REPOS = ["])
+def test_leak_gate_stops_without_blocklist(tmp_path, monkeypatch, source):
+    site, ai = _clean_site(tmp_path, monkeypatch)
+    builder = ai / "_scripts" / "build_pages_site.py"
+    builder.unlink() if source is None else builder.write_text(source, encoding="utf-8")
+
+    with pytest.raises(maintainer.MaintainerError, match="Leak-Gate"):
+        maintainer.verify_leak_gates(site, ai)

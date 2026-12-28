@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import contextlib
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -13,6 +15,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import urllib.parse
 from pathlib import Path
 
 # Aeltere Projekte liegen weiter hier.
@@ -229,12 +232,12 @@ def _run_python(script: Path, *, cwd: Path, env: dict[str, str], args: tuple[str
     return combined
 
 
-def _public_repo_names(orgs: tuple[str, ...]) -> set[str]:
-    """Namen der oeffentlichen Repos (kleingeschrieben). Ohne Antwort Abbruch."""
+def _public_repo_names(orgs: tuple[str, ...]) -> dict[str, set[str]]:
+    """{Organisation: Namen ihrer oeffentlichen Repos}, alles kleingeschrieben. Ohne Antwort Abbruch."""
     gh = shutil.which("gh")
     if not gh:
         raise MaintainerError("Leak-Gate: gh nicht gefunden, oeffentliche Repos nicht pruefbar")
-    names: set[str] = set()
+    names: dict[str, set[str]] = {}
     for org in orgs:
         try:
             result = subprocess.run(
@@ -246,8 +249,29 @@ def _public_repo_names(orgs: tuple[str, ...]) -> set[str]:
             raise MaintainerError(f"Leak-Gate: gh repo list {org} fehlgeschlagen: {exc}") from exc
         if not found:
             raise MaintainerError(f"Leak-Gate: keine oeffentlichen Repos fuer {org} gemeldet")
-        names |= found
+        names[org.lower()] = found
     return names
+
+
+def _generator_blocklist(builder: Path) -> set[str]:
+    """Feste Sperrliste des Erzeugers (PRIVATE_GH_REPOS). Sie steht nur dort, dieses Repo ist oeffentlich."""
+    try:
+        tree = ast.parse(builder.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, ValueError) as exc:
+        raise MaintainerError(f"Leak-Gate: Erzeuger nicht lesbar: {exc.__class__.__name__}") from exc
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "PRIVATE_GH_REPOS" for t in node.targets):
+            with contextlib.suppress(ValueError):
+                names = ast.literal_eval(node.value)
+                if names and all(isinstance(name, str) and name for name in names):
+                    return {name.lower() for name in names}
+    raise MaintainerError("Leak-Gate: Sperrliste PRIVATE_GH_REPOS im Erzeuger nicht gefunden")
+
+
+def _is_own_repo_url(url: str, name: str, public: dict[str, set[str]]) -> bool:
+    """True nur fuer https://github.com/<eigene Org>/<name>, wenn das Repo dort oeffentlich ist."""
+    match = re.fullmatch(r"https://github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+?)/?", url)
+    return bool(match) and match[2].lower() == name.lower() and name.lower() in public.get(match[1].lower(), ())
 
 
 def _repo_names(module: dict) -> set[str]:
@@ -275,15 +299,39 @@ def _blocked_names(modules: list[dict], public: set[str]) -> set[str]:
     return (names - public - {""}) | (never - {""})
 
 
+def _search_views(text: str) -> list[str]:
+    """Der Text und seine entschluesselten Fassungen; ein Name zaehlt, wenn er in einer davon steht.
+
+    Entschluesselt werden HTML-Zeichen (&#45;), URL-Zeichen (%2F, %20) und Escapes in eingebetteten Daten (\\n).
+    Der Originaltext bleibt dabei, weil in "C:\\\\name" das "\\n" zum Namen gehoert."""
+    plain = text
+    for _ in range(3):  # auch doppelt verschluesselt
+        decoded = html.unescape(urllib.parse.unquote(plain))
+        if decoded == plain:
+            break
+        plain = decoded
+    plain = re.sub("[\u00ad\u200b-\u200d\u2060\ufeff]", "", plain)  # unsichtbare Zeichen
+    plain = re.sub(r"<!-+|-+>", " ", plain)
+    data = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), plain)
+    return list(dict.fromkeys((text, plain, re.sub(r"\\[nrtbf/]", " ", data))))
+
+
 def _name_pattern(name: str) -> re.Pattern[str]:
-    return re.compile(r"(?<![\w-])" + re.escape(name) + r"(?:-private)?(?![\w-])", re.I)
+    """Name mit beliebigem Trennzeichen: "foo-bar" findet auch "foo bar", "foo_bar" und "foo%20bar"."""
+    sep = "[\\s_\u2010\u2011-]+"
+    parts = [re.escape(part) for part in re.split(sep, name) if part]
+    return re.compile(r"(?<![\w-])" + sep.join(parts) + f"(?:{sep}private)?" + r"(?![\w-])", re.I)
 
 
-def verify_leak_gates(repo: Path, ai_root: Path, org: str = "open201miles") -> dict:
+def verify_leak_gates(
+    repo: Path, ai_root: Path, org: str = "open201miles", builder: Path | None = None
+) -> dict:
     modules = json.loads(
         (ai_root / ".MODULES" / "modules.catalog.json").read_text(encoding="utf-8")
     )["modules"]
-    public = _public_repo_names((org, LEGACY_ORG, TOOLS_ORG))
+    blocklist = _generator_blocklist(builder or ai_root / "_scripts" / "build_pages_site.py")
+    public_by_org = _public_repo_names((org, LEGACY_ORG, TOOLS_ORG))
+    public = set().union(*public_by_org.values())
     exposed = sorted(
         module["id"] for module in modules
         if module.get("visibility_policy") == "permanent-private" and _repo_names(module) & public
@@ -311,27 +359,31 @@ def verify_leak_gates(repo: Path, ai_root: Path, org: str = "open201miles") -> d
     if fields:
         raise MaintainerError(f"Leak-Gate: Feld filtered_out_ids in {fields}")
     for entry in _json_array_after(pages["ecosystem.html"], "const REPOS="):
-        name = entry["name"].lower()
-        if name not in public or entry["url"].rstrip("/").split("/")[-1].lower() != name:
+        if not _is_own_repo_url(entry["url"], entry["name"], public_by_org):
             raise MaintainerError(
                 f"Leak-Gate: Listeneintrag {entry['name']} ist kein oeffentliches Repo dieses Namens"
             )
-    blocked = _blocked_names(modules, public)
+    blocked = _blocked_names(modules, public) | blocklist
     leaks = {}
     for page, text in checked.items():
         allowed = COMPOSER_NAME_EXCEPTIONS if page == "stack-composer.html" else ()
-        found = sorted(n for n in blocked - set(allowed) if _name_pattern(n).search(text))
+        views = _search_views(text)
+        found = sorted(n for n in blocked - set(allowed) if any(map(_name_pattern(n).search, views)))
         if found:
             leaks[page] = found
     if leaks:
         raise MaintainerError(f"Leak-Gate: nichtöffentliche Namen: {leaks}")
     for skill in skill_list:
         text = "\n".join(v for v in skill.values() if isinstance(v, str))
+        views = _search_views(text)
         for name in sorted(blocked):
-            hit = _name_pattern(name).search(text)
-            if hit:
-                line = text[text.rfind("\n", 0, hit.start()) + 1:].split("\n", 1)[0].strip()
+            for view in views:
+                hit = _name_pattern(name).search(view)
+                if not hit:
+                    continue
+                line = view[view.rfind("\n", 0, hit.start()) + 1:].split("\n", 1)[0].strip()
                 print(f"WARNUNG skills.html: Skill {skill.get('name')} nennt {name}: {line[:200]}", file=sys.stderr)
+                break
     forbidden = [token for token in ('vis:"priv"', 'vis:"cand"') if token in pages["index.html"]]
     if forbidden:
         raise MaintainerError(f"Leak-Gate: private Sichtbarkeitsmarker in index.html: {forbidden}")
@@ -420,7 +472,7 @@ def run_maintainer(
         env["ELLMOS_PAGES_SITE"] = str(repo)
         generator_output = _run_python(generator, cwd=ai_root, env=env, args=tuple(gen_args))
         builder_output = _run_python(builder, cwd=ai_root, env=env, args=tuple(build_args))
-        gates = verify_leak_gates(repo, ai_root, org)
+        gates = verify_leak_gates(repo, ai_root, org, builder)
         changed, commit = _commit_if_changed(repo)
         if push and changed:
             _git(repo, "push", "origin", "HEAD")
