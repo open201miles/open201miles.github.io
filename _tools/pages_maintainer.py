@@ -318,11 +318,17 @@ def _search_views(text: str) -> list[str]:
     return list(dict.fromkeys((text, plain, re.sub(r"\\[nrtbf/]", " ", data))))
 
 
-def _name_pattern(name: str) -> re.Pattern[str]:
-    """Name mit beliebigem Trennzeichen: "foo-bar" findet auch "foo bar", "foo_bar" und "foo%20bar"."""
+def _name_pattern(name: str, prose: bool = False) -> re.Pattern[str]:
+    """Name mit beliebigem Trennzeichen: "foo-bar" findet auch "foo bar", "foo_bar" und "foo%20bar".
+
+    prose=True ist fuer Fliesstext: "foo-bar" findet "foo bar" dort nicht, das koennen gewoehnliche Woerter sein.
+    Ein Name, der selbst ein Leerzeichen hat, wird weiter mit jedem Trennzeichen gefunden."""
     sep = "[\\s_\u2010\u2011-]+"
-    parts = [re.escape(part) for part in re.split(sep, name) if part]
-    return re.compile(r"(?<![\w-])" + sep.join(parts) + f"(?:{sep}private)?" + r"(?![\w-])", re.I)
+    joined = "[_\u2010\u2011-]+" if prose else sep
+    pieces = re.split(f"({sep})", name.strip())
+    body = "".join((sep if re.search(r"\s", piece) else joined) if i % 2 else re.escape(piece)
+                   for i, piece in enumerate(pieces))
+    return re.compile(r"(?<![\w-])" + body + f"(?:{joined}private)?" + r"(?![\w-])", re.I)
 
 
 def verify_leak_gates(
@@ -383,13 +389,11 @@ def verify_leak_gates(
         text = "\n".join(v for v in skill.values() if isinstance(v, str))
         views = _search_views(text)
         for name in sorted(blocked_in_skills - SKILL_NAME_EXCEPTIONS.get(skill.get("name"), set())):
-            for view in views:
-                hit = _name_pattern(name).search(view)
-                if not hit:
-                    continue
-                line = view[view.rfind("\n", 0, hit.start()) + 1:].split("\n", 1)[0].strip()
+            # Nur mit Leerzeichen statt Bindestrich geschrieben: vielleicht gewoehnliche Woerter, den Hinweis gibt der Bau.
+            hit = next(filter(None, map(_name_pattern(name, prose=True).search, views)), None)
+            if hit:
+                line = hit.string[hit.string.rfind("\n", 0, hit.start()) + 1:].split("\n", 1)[0].strip()
                 mentions.append(f"Skill {skill.get('name')} nennt {name}: {line[:200]}")
-                break
     if mentions:
         raise MaintainerError("Leak-Gate: nichtöffentliche Namen in Skilltexten:\n" + "\n".join(mentions))
     forbidden = [token for token in ('vis:"priv"', 'vis:"cand"') if token in pages["index.html"]]

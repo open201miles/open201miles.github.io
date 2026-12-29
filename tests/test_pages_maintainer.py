@@ -346,6 +346,39 @@ def test_leak_gate_finds_disguised_names(tmp_path, monkeypatch, text):
         maintainer.verify_leak_gates(site, ai)
 
 
+def _with_skill_text(site, ai, text):
+    (ai / ".SKILLS" / "registry" / "components.json").write_text('{"components": [{}]}', encoding="utf-8")
+    skills = json.dumps([{"name": "demo", "text": text}])
+    (site / "skills.html").write_text(f"const SKILLS={skills};", encoding="utf-8")
+
+
+@pytest.mark.parametrize("text", [t for t in HIDDEN_FORMS if "%20" not in t and "e hidden" not in t])
+def test_joined_names_in_skill_texts_stop_the_run(tmp_path, monkeypatch, text):
+    site, ai = _clean_site(tmp_path, monkeypatch)
+    _with_skill_text(site, ai, text)
+
+    with pytest.raises(maintainer.MaintainerError, match="Skill demo nennt fixture-hidden"):
+        maintainer.verify_leak_gates(site, ai)
+
+
+@pytest.mark.parametrize("text", ["Fixture hidden", "a fixture\nhidden b", "fixture%20hidden", *OTHER_WORDS])
+def test_ordinary_words_in_skill_texts_do_not_stop_the_run(tmp_path, monkeypatch, text):
+    site, ai = _clean_site(tmp_path, monkeypatch)
+    _with_skill_text(site, ai, text)
+
+    assert maintainer.verify_leak_gates(site, ai)
+
+
+@pytest.mark.parametrize("text", ["Other Hidden Thing", "other-hidden-thing"])
+def test_names_with_a_space_stop_the_run_in_any_spelling(tmp_path, monkeypatch, text):
+    site, ai = _clean_site(tmp_path, monkeypatch)
+    monkeypatch.setattr(maintainer, "_generator_blocklist", lambda _builder: {"other hidden thing"})
+    _with_skill_text(site, ai, text)
+
+    with pytest.raises(maintainer.MaintainerError, match="other hidden thing"):
+        maintainer.verify_leak_gates(site, ai)
+
+
 @pytest.mark.parametrize("text", OTHER_WORDS)
 def test_leak_gate_leaves_other_words_alone(tmp_path, monkeypatch, text):
     site, ai = _clean_site(tmp_path, monkeypatch)
