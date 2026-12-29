@@ -243,18 +243,37 @@ def test_leak_gate_checks_display_name(tmp_path, monkeypatch):
         maintainer.verify_leak_gates(site, ai)
 
 
-def test_leak_gate_only_warns_about_skill_texts(tmp_path, monkeypatch, capsys):
+def test_leak_gate_stops_on_names_in_skill_texts(tmp_path, monkeypatch):
     site, ai = _leak_fixture(tmp_path, monkeypatch, {"something-else"})
     (site / "ecosystem.html").write_text("const REPOS=[];", encoding="utf-8")
     (ai / ".SKILLS" / "registry" / "components.json").write_text('{"components": [{}]}', encoding="utf-8")
     (site / "skills.html").write_text('const SKILLS=[{"name":"demo","text":"uses fixture-hidden"}];', encoding="utf-8")
 
-    maintainer.verify_leak_gates(site, ai)
+    with pytest.raises(maintainer.MaintainerError, match="Skill demo nennt fixture-hidden: uses fixture-hidden"):
+        maintainer.verify_leak_gates(site, ai)
 
-    assert "Skill demo nennt fixture-hidden: uses fixture-hidden" in capsys.readouterr().err
+
+@pytest.mark.parametrize("skill, page, allowed", [
+    ("backup", None, True), ("other", None, False), ("Backup", None, False),
+    *(("backup", page, False) for page in PAGES),
+])
+def test_the_exception_holds_only_in_its_own_skill(tmp_path, monkeypatch, skill, page, allowed):
+    site, ai = _leak_fixture(tmp_path, monkeypatch, {"something-else"})
+    (site / "ecosystem.html").write_text("const REPOS=[];", encoding="utf-8")
+    monkeypatch.setattr(maintainer, "_generator_blocklist", lambda _builder: {"mac-backup"})
+    (ai / ".SKILLS" / "registry" / "components.json").write_text('{"components": [{}]}', encoding="utf-8")
+    skills = json.dumps([{"name": skill, "text": "calls mac-backup"}])
+    (site / "skills.html").write_text(f"const SKILLS={skills};", encoding="utf-8")
+    if page:
+        _append(site / page, "<p>mac-backup</p>")
+    if allowed:
+        assert maintainer.verify_leak_gates(site, ai)
+        return
+    with pytest.raises(maintainer.MaintainerError, match="mac-backup"):
+        maintainer.verify_leak_gates(site, ai)
 
 
-def test_leak_gate_allows_names_of_published_skills_in_skill_texts(tmp_path, monkeypatch, capsys):
+def test_leak_gate_allows_names_of_published_skills_in_skill_texts(tmp_path, monkeypatch):
     site, ai = _leak_fixture(tmp_path, monkeypatch, {"something-else"})
     (site / "ecosystem.html").write_text("const REPOS=[];", encoding="utf-8")
     monkeypatch.setattr(maintainer, "_generator_blocklist", lambda _builder: {"always-hidden"})
@@ -263,11 +282,9 @@ def test_leak_gate_allows_names_of_published_skills_in_skill_texts(tmp_path, mon
     skills = json.dumps([{"name": name, "text": f"uses {name}"} for name in names])
     (site / "skills.html").write_text(f"const SKILLS={skills};", encoding="utf-8")
 
-    maintainer.verify_leak_gates(site, ai)
-
-    err = capsys.readouterr().err
-    assert "nennt fixture-hidden" not in err
-    assert "nennt always-hidden" in err, "the fixed list stays strict"
+    with pytest.raises(maintainer.MaintainerError, match="nennt always-hidden") as error:
+        maintainer.verify_leak_gates(site, ai)
+    assert "nennt fixture-hidden" not in str(error.value)
 
     _append(site / "skills.html", "<p>fixture-hidden</p>")
     with pytest.raises(maintainer.MaintainerError, match="fixture-hidden"):
@@ -326,6 +343,39 @@ def test_leak_gate_finds_disguised_names(tmp_path, monkeypatch, text):
     _append(site / "index.html", f"<p>{text}</p>")
 
     with pytest.raises(maintainer.MaintainerError, match="fixture-hidden"):
+        maintainer.verify_leak_gates(site, ai)
+
+
+def _with_skill_text(site, ai, text):
+    (ai / ".SKILLS" / "registry" / "components.json").write_text('{"components": [{}]}', encoding="utf-8")
+    skills = json.dumps([{"name": "demo", "text": text}])
+    (site / "skills.html").write_text(f"const SKILLS={skills};", encoding="utf-8")
+
+
+@pytest.mark.parametrize("text", [t for t in HIDDEN_FORMS if "%20" not in t and "e hidden" not in t])
+def test_joined_names_in_skill_texts_stop_the_run(tmp_path, monkeypatch, text):
+    site, ai = _clean_site(tmp_path, monkeypatch)
+    _with_skill_text(site, ai, text)
+
+    with pytest.raises(maintainer.MaintainerError, match="Skill demo nennt fixture-hidden"):
+        maintainer.verify_leak_gates(site, ai)
+
+
+@pytest.mark.parametrize("text", ["Fixture hidden", "a fixture\nhidden b", "fixture%20hidden", *OTHER_WORDS])
+def test_ordinary_words_in_skill_texts_do_not_stop_the_run(tmp_path, monkeypatch, text):
+    site, ai = _clean_site(tmp_path, monkeypatch)
+    _with_skill_text(site, ai, text)
+
+    assert maintainer.verify_leak_gates(site, ai)
+
+
+@pytest.mark.parametrize("text", ["Other Hidden Thing", "other-hidden-thing"])
+def test_names_with_a_space_stop_the_run_in_any_spelling(tmp_path, monkeypatch, text):
+    site, ai = _clean_site(tmp_path, monkeypatch)
+    monkeypatch.setattr(maintainer, "_generator_blocklist", lambda _builder: {"other hidden thing"})
+    _with_skill_text(site, ai, text)
+
+    with pytest.raises(maintainer.MaintainerError, match="other hidden thing"):
         maintainer.verify_leak_gates(site, ai)
 
 
